@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="MCP Port Conflict">
+  <title>MCP Port Conflict</title>
+  <desc>Socket bind error glyph for status bar.</desc>
+  <g id="layer-body">
+    <polygon class="f-icon-body-top s-icon-body-stroke" points="5.2,3.2 9.2,5.2 5.2,7.2 1.2,5.2" fill="#D2D7E2" stroke="#181B22" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon class="f-icon-body-front s-icon-body-stroke" points="1.2,5.2 5.2,7.2 5.2,11.6 1.2,9.6" fill="#9EA6B8" stroke="#181B22" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon class="f-icon-body-side s-icon-body-stroke" points="9.2,5.2 5.2,7.2 5.2,11.6 9.2,9.6" fill="#677084" stroke="#181B22" stroke-width="0.9" stroke-linejoin="round"/>
+  </g>
+  <g id="layer-accent">
+    <path d="M8.5,7.2 H12.2" fill="none" class="s-icon-weld-fill" stroke="#F43F5E" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="1.5 1.5"/>
+  </g>
+  <g id="layer-badge">
+    <circle class="f-icon-cutout" cx="12.4" cy="12.4" r="3.5" fill="#121317"/>
+    <circle class="f-status-error" cx="12.4" cy="12.4" r="2.7" fill="#F43F5E"/>
+    <path d="M11.3,11.3 L13.5,13.5 M13.5,11.3 L11.3,13.5" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="MCP Server Active">
+  <title>MCP Server Active</title>
+  <desc>Active localhost MCP JSON-RPC listener glyph.</desc>
+  <g id="layer-body">
+    <polygon class="f-icon-body-top s-icon-body-stroke" points="5.2,3.2 9.2,5.2 5.2,7.2 1.2,5.2" fill="#D2D7E2" stroke="#181B22" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon class="f-icon-body-front s-icon-body-stroke" points="1.2,5.2 5.2,7.2 5.2,11.6 1.2,9.6" fill="#9EA6B8" stroke="#181B22" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon class="f-icon-body-side s-icon-body-stroke" points="9.2,5.2 5.2,7.2 5.2,11.6 9.2,9.6" fill="#677084" stroke="#181B22" stroke-width="0.9" stroke-linejoin="round"/>
+  </g>
+  <g id="layer-accent">
+    <path d="M8.5,7.2 H13.8 M11.6,5.0 L14.0,7.2 L11.6,9.4" fill="none" class="s-accent-selection-bright" stroke="#2DD4BF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="layer-badge">
+    <circle class="f-icon-cutout" cx="12.4" cy="12.4" r="3.5" fill="#121317"/>
+    <circle class="f-status-success" cx="12.4" cy="12.4" r="2.7" fill="#22C55E"/>
+    <path d="M11.1,12.4 L12.1,13.4 L13.8,11.4" fill="none" stroke="#FFFFFF" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

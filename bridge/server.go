@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -33,18 +34,23 @@ type HostCaller = client.Caller
 // Server is the MCP server exposed over streamable HTTP. Start/Stop manage the HTTP
 // listener; the *mcp.Server holds the registered tools/resources.
 type Server struct {
-	caller HostCaller
-	mcp    *mcp.Server
-	http   *http.Server
-	events *eventBuffer
-	addr   string // resolved listen address, valid after Start
-	tools  int    // how many tools registered, for the activation log line
+	caller      HostCaller
+	mcp         *mcp.Server
+	events      *eventBuffer
+	tools       int // how many tools registered, for the activation log line
+	stateMu     sync.Mutex
+	http        *http.Server
+	addr        string // resolved listen address, valid after Listen/Start
+	clientAppID int    // registered ClientApplications ID on live host, 0 if unset
+	healthy     bool   // true while HTTP listener is active
 }
 
 // NewServer builds the MCP server and registers all tools. It errors on a nil caller.
+//
+//	srv, err := bridge.NewServer(caller)
 func NewServer(caller HostCaller) (*Server, error) {
 	if caller == nil {
-		return nil, errors.New("bridge: HostCaller is nil")
+		return nil, errors.New("bridge: HostCaller is nil, expected non-nil client.Caller")
 	}
 	impl := &mcp.Implementation{Name: "oblikovati-mcp-bridge", Title: "Oblikovati", Version: version}
 	s := &Server{
@@ -58,37 +64,95 @@ func NewServer(caller HostCaller) (*Server, error) {
 	return s, nil
 }
 
-// Start serves the MCP endpoint at /mcp on addr. It binds synchronously (so a port
-// conflict surfaces immediately) then serves on a goroutine until Stop.
-func (s *Server) Start(addr string) error {
-	ln, err := net.Listen("tcp", addr)
+// Listen binds the TCP listener at /mcp on listenAddr and starts serving HTTP on a
+// background goroutine without issuing synchronous host RPCs (used directly by C-ABI
+// activation before the host frame loop begins draining).
+//
+//	err := srv.Listen("127.0.0.1:7800")
+func (s *Server) Listen(listenAddr string) error {
+	ln, err := net.Listen("tcp", listenAddr)
 	if err != nil {
-		return fmt.Errorf("bridge: listen %s: %w", addr, err)
+		s.markUnhealthy()
+		return fmt.Errorf("bridge: listen %q (expected free host:port): %w", listenAddr, err)
 	}
-	s.addr = ln.Addr().String()
-	handler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s.mcp }, nil)
-	mux := http.NewServeMux()
-	mux.Handle("/mcp", handler)
-	s.http = &http.Server{Handler: mux}
-	go func() { _ = s.http.Serve(ln) }()
+	httpSrv := newMCPHTTPServer(s.mcp)
+	s.setActiveListener(ln.Addr().String(), httpSrv)
+	go func() { _ = httpSrv.Serve(ln) }()
 	return nil
 }
 
-// Addr is the resolved listen address (host:port), valid after Start. Useful when
-// Start was given a :0 port.
-func (s *Server) Addr() string { return s.addr }
+// Start binds the MCP HTTP endpoint on listenAddr and announces Tier 1 headless
+// telemetry to the host (ClientApplications identity + status bar, or non-blocking
+// Message Center + status bar warning on bind conflict).
+//
+//	err := srv.Start("127.0.0.1:7800")
+func (s *Server) Start(listenAddr string) error {
+	if err := s.Listen(listenAddr); err != nil {
+		s.ReportBindConflict(listenAddr, err)
+		return err
+	}
+	s.AnnounceActive()
+	return nil
+}
+
+// Addr is the resolved listen address (host:port), valid after Listen or Start.
+//
+//	endpoint := srv.Addr()
+func (s *Server) Addr() string {
+	s.stateMu.Lock()
+	defer s.stateMu.Unlock()
+	return s.addr
+}
 
 // ToolCount is how many tools this server registered. It goes in the activation log so the
 // operator can see WHICH build answered — a client that lands on another instance's port gets a
 // different, usually older, tool surface (#2035).
-func (s *Server) ToolCount() int { return s.tools }
+//
+//	n := srv.ToolCount()
+func (s *Server) ToolCount() int {
+	return s.tools
+}
 
-// Stop gracefully shuts the HTTP server down (no-op if never started).
+// Stop gracefully shuts the HTTP server down and releases host telemetry (no-op if never started).
+//
+//	_ = srv.Stop()
 func (s *Server) Stop() error {
-	if s.http == nil {
+	httpSrv := s.clearActiveListener()
+	if httpSrv == nil {
 		return nil
 	}
+	s.ReleaseHost()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	return s.http.Shutdown(ctx)
+	return httpSrv.Shutdown(ctx)
+}
+
+func newMCPHTTPServer(mcpSrv *mcp.Server) *http.Server {
+	streamHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return mcpSrv }, nil)
+	mux := http.NewServeMux()
+	mux.Handle("/mcp", streamHandler)
+	return &http.Server{Handler: mux}
+}
+
+func (s *Server) setActiveListener(resolvedAddr string, httpSrv *http.Server) {
+	s.stateMu.Lock()
+	defer s.stateMu.Unlock()
+	s.addr = resolvedAddr
+	s.http = httpSrv
+	s.healthy = true
+}
+
+func (s *Server) clearActiveListener() *http.Server {
+	s.stateMu.Lock()
+	defer s.stateMu.Unlock()
+	httpSrv := s.http
+	s.http = nil
+	s.healthy = false
+	return httpSrv
+}
+
+func (s *Server) markUnhealthy() {
+	s.stateMu.Lock()
+	defer s.stateMu.Unlock()
+	s.healthy = false
 }

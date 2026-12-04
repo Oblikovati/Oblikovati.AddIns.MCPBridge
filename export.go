@@ -72,10 +72,18 @@ func ObkAddInActivate(call C.ObkHostCall, freeFn C.ObkHostFree) C.int {
 	if err != nil {
 		return activationFailed("building the MCP server", err)
 	}
-	if err := srv.Start(addr()); err != nil {
-		return activationFailed("starting the MCP server on "+addr(), err)
+	return startHostServer(srv, addr())
+}
+
+// startHostServer binds srv on listenAddr and dispatches host telemetry off the session
+// goroutine so Activate never blocks before the host frame loop drains its dispatcher.
+func startHostServer(srv *bridge.Server, listenAddr string) C.int {
+	if err := srv.Listen(listenAddr); err != nil {
+		go srv.ReportBindConflict(listenAddr, err)
+		return activationFailed("starting the MCP server on "+listenAddr, err)
 	}
 	server = srv
+	go srv.AnnounceActive()
 	logf("mcp-bridge: serving %d tools on %s", srv.ToolCount(), srv.Addr())
 	return C.OBK_OK
 }
@@ -83,13 +91,13 @@ func ObkAddInActivate(call C.ObkHostCall, freeFn C.ObkHostFree) C.int {
 //export ObkAddInDeactivate
 func ObkAddInDeactivate() C.int {
 	mu.Lock()
-	defer mu.Unlock()
-	if server == nil {
-		return C.OBK_OK
-	}
-	_ = server.Stop()
+	srv := server
 	server = nil
 	hostCall, hostFree = nil, nil
+	mu.Unlock()
+	if srv != nil {
+		_ = srv.Stop()
+	}
 	return C.OBK_OK
 }
 

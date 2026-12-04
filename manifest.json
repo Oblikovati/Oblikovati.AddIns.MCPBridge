@@ -1,11 +1,13 @@
 {
   "id": "com.oblikovati.mcp-bridge",
   "displayName": "Oblikovati MCP Bridge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Exposes the Oblikovati API over an MCP server (HTTP/SSE) so an LLM can drive the live application in real time.",
   "license": "GPL-2.0-only",
   "sourceRepo": "https://github.com/Oblikovati/Oblikovati.AddIns.MCPBridge",
-  "apiCompat": "0.167",
+  "apiCompat": "0.168",
+  "uiTier": "headless",
+  "iconSvg": "icon.svg",
   "capabilities": [
     "commands",
     "documents",

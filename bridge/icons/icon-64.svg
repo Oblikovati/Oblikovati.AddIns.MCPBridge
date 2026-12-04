@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Oblikovati MCP Bridge">
+  <title>Oblikovati MCP Bridge</title>
+  <desc>Isometric CAD model bridged via Teal JSON-RPC conduit to an Indigo agent node.</desc>
+  <g id="layer-body">
+    <polygon class="f-icon-body-top s-icon-body-stroke" points="20,17 33,23.5 20,30.0 7,23.5" fill="#D2D7E2" stroke="#181B22" stroke-width="2.0" stroke-linejoin="round"/>
+    <polygon class="f-icon-body-front s-icon-body-stroke" points="7,23.5 20,30.0 20,46.0 7,39.5" fill="#9EA6B8" stroke="#181B22" stroke-width="2.0" stroke-linejoin="round"/>
+    <polygon class="f-icon-body-side s-icon-body-stroke" points="33,23.5 20,30.0 20,46.0 33,39.5" fill="#677084" stroke="#181B22" stroke-width="2.0" stroke-linejoin="round"/>
+    <polygon class="f-icon-mod-top s-icon-mod-stroke" points="45,22 56,27.5 45,33.0 34,27.5" fill="#B4AAFF" stroke="#1D1840" stroke-width="2.0" stroke-linejoin="round"/>
+    <polygon class="f-icon-mod-front s-icon-mod-stroke" points="34,27.5 45,33.0 45,46.0 34,40.5" fill="#8172FA" stroke="#1D1840" stroke-width="2.0" stroke-linejoin="round"/>
+    <polygon class="f-icon-mod-side s-icon-mod-stroke" points="56,27.5 45,33.0 45,46.0 56,40.5" fill="#5948D4" stroke="#1D1840" stroke-width="2.0" stroke-linejoin="round"/>
+  </g>
+  <g id="layer-accent">
+    <path d="M27,26 C33,18 38,18 44,24" class="s-icon-cutout" fill="none" stroke="#121317" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M27,26 C33,18 38,18 44,24" class="s-accent-selection-bright" fill="none" stroke="#2DD4BF" stroke-width="2.8" stroke-linecap="round"/>
+    <polygon points="45,25 40.5,20.2 39.2,25.5" class="f-accent-selection-bright" fill="#2DD4BF"/>
+    <path d="M40,40 C34,47 28,47 22,41" class="s-icon-cutout" fill="none" stroke="#121317" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M40,40 C34,47 28,47 22,41" class="s-accent-work" fill="none" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="20" cy="23.5" r="3.0" class="f-accent-selection-bright" fill="#2DD4BF"/>
+    <circle cx="45" cy="27.5" r="2.8" class="f-icon-surf-top" fill="#FDE08A"/>
+  </g>
+  <g id="layer-badge">
+    <circle class="f-icon-cutout" cx="51" cy="49" r="9.5" fill="#121317"/>
+    <circle class="f-status-success" cx="51" cy="49" r="7.5" fill="#22C55E" stroke="#0B2E18" stroke-width="1.5"/>
+    <path d="M47,49.2 L49.8,52 L55.4,46.2" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

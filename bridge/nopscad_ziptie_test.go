@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopZiptie(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{{"tieW", "3.6 mm"}, {"strapT", "1.8 mm"}, {"latchW", "3.5 mm"}, {"latchH", "3.2 mm"}} {
 		addNopParam(t, cs, p[0], p[1])

@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopFlatFlex(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{{"slotW", "11.8 mm"}, {"latchW", "17 mm"}, {"latchT", "1.4 mm"}, {"backW", "16 mm"}, {"midW", "12 mm"}} {
 		addNopParam(t, cs, p[0], p[1])

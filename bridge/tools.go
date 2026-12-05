@@ -82,6 +82,9 @@ func addForward[In any](s *Server, name, desc, method string) {
 // the same tool with a permissive free-form-object input that still forwards to the
 // host method, so every annotated method stays callable rather than crashing startup.
 func (s *Server) addToolSafe(name, desc, method string, build func()) {
+	if !s.toolsets.allows(name, method) {
+		return
+	}
 	s.tools++
 	defer func() {
 		if recover() != nil {
@@ -134,6 +137,9 @@ func clipJSON(b []byte) string {
 // returning the full reply as structured content. Used for list/inspect tools whose JSON
 // is noisy (materials, appearances, themes) so a model reads a digest, not a wall of JSON.
 func addSummarized[Out any](s *Server, name, desc, method string, summarize func(Out) string) {
+	if !s.toolsets.allows(name, method) {
+		return
+	}
 	s.tools++
 	mcp.AddTool(s.mcp, &mcp.Tool{Name: name, Description: desc},
 		func(_ context.Context, _ *mcp.CallToolRequest, _ noArgs) (*mcp.CallToolResult, any, error) {

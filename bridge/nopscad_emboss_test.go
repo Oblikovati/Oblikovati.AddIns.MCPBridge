@@ -34,6 +34,7 @@ func embossFontPath() string {
 // and never baked into the sketch as polylines. The raised volume must equal the plate plus
 // the glyph area × depth.
 func TestNopEmbossTrueTypeText(t *testing.T) {
+	t.Parallel()
 	font := embossFontPath()
 	if font == "" {
 		t.Skip("no Arial/Liberation .ttf found; skipping true-type emboss test")

@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopSmdResistor(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "resZ", "1.2 mm")
 	addNopParam(t, cs, "bodyX", "5.6 mm")

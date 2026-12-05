@@ -24,6 +24,7 @@ import (
 // lens stack offset (0,−2.4): 8×8×3 base block, Ø7.5×4 barrel, Ø5.5×5 top with a Ø2 aperture;
 // flex connector 8×5×1 at (0,8).
 func TestNopRpiCameraV1(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

@@ -17,6 +17,7 @@ import (
 //
 //	module semi_teardrop(h, r) intersection() { teardrop(r, h=0); y >= 0; }
 func TestNopSemiTeardrop(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "r", "expression": "4 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "h", "expression": "20 mm"}, nil)

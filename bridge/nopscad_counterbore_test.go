@@ -15,6 +15,7 @@ import (
 //
 // Reference: NopSCADlib cap-screw recesses (e.g. counterbored fixing holes in printed parts).
 func TestNopCounterboreMount(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{{"L", "40 mm"}, {"W", "30 mm"}, {"t", "12 mm"},
 		{"boreDia", "6 mm"}, {"boreDepth", "9 mm"}, {"cDia", "11 mm"}, {"cDepth", "4 mm"}} {

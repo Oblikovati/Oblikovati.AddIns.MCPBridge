@@ -37,6 +37,7 @@ import (
 //	shaft Ø5 × 10 with a 6 mm double-flat 3 mm across, screw pitch 35, lug Ø7 × 0.85,
 //	screw hole Ø4.2, wire block 14.7 × 6 × 16.5 behind the can.
 func TestNopGearedStepper28BYJ48(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

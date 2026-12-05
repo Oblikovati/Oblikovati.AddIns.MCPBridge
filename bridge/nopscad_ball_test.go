@@ -16,6 +16,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/ball_bearing.scad (bearing_ball ≈ sphere(d)).
 func TestNopBearingBallParametric(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "d", "expression": "5 mm"}, nil)
 	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)

@@ -83,6 +83,7 @@ type link struct {
 // the crank still drives) rather than choking on the redundant loop. Lengths are a Grashof
 // crank-rocker (ground 80, crank 30, coupler 70, rocker 60 mm).
 func Test4BarLinkage(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

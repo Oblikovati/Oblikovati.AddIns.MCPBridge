@@ -22,6 +22,7 @@ func partCentroidX(t *testing.T, cs *mcp.ClientSession) float64 {
 // the live app uses: a loft between two equal circles with a CENTERLINE that bows to x=2 must bend
 // along it — the body's centre of mass moves off-axis (a straight loft is centred).
 func TestNopLoftCenterline(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)
 	c0 := idsOf(t, cs, map[string]any{"sketchIndex": 0, "kind": "circle", "points": [][]float64{{0, 0}}, "radius": "2 cm"})

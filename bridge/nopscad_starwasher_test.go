@@ -19,6 +19,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/washer.scad (star_washer).
 func TestNopStarWasher(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{
 		{"starD", "18 mm"}, {"bore", "6 mm"}, {"slotLen", "4 mm"}, {"slotW", "1.5 mm"}, {"th", "1 mm"},

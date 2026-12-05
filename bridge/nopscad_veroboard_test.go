@@ -20,6 +20,7 @@ import (
 //
 // In-proc so it can run ops.Validate after the patterned cut.
 func TestNopVeroboardHoleGrid(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

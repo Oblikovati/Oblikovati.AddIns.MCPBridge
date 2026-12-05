@@ -25,6 +25,7 @@ import (
 //
 // Reference: NopSCADlib/printed/fixing_block.scad (fixing_block_v_holes = mirror pair).
 func TestNopFixingBlock(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{{"W", "24 mm"}, {"D", "12 mm"}, {"th", "12 mm"}, {"vd", "4 mm"}} {
 		callJSON(t, cs, "add_parameter", map[string]any{"name": p[0], "expression": p[1]}, nil)

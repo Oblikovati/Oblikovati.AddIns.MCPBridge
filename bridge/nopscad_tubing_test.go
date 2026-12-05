@@ -16,6 +16,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/tubing.scad (a swept circular section).
 func TestNopTubingSweep(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "r", "expression": "2 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "len", "expression": "20 mm"}, nil)

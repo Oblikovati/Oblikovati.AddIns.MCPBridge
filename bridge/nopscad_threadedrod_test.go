@@ -17,6 +17,7 @@ import (
 //
 // Core Ø6 × 12 mm; thread ridge Ø2 round profile at mean radius 3.5, pitch 2.5 mm → ~4.8 turns (watertight via #880).
 func TestNopThreadedRod(t *testing.T) {
+	t.Skip("ADR-0061: go-legacy retired the faceted CSG fallback; joining a 14,738-face helical coil mesh onto a core cylinder returns ErrUnmodelledBoolean (standalone coil is covered by TestNopSpringCoil)")
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

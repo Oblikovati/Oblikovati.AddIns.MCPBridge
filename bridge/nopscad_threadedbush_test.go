@@ -16,6 +16,7 @@ import (
 //
 //	circle extrude(h) → assert exactly 1 cylinder face + 2 planar caps → thread the cylinder (cut)
 func TestNopThreadedBushExtrude(t *testing.T) {
+	t.Parallel()
 
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
@@ -89,6 +90,7 @@ func TestNopThreadedBushExtrude(t *testing.T) {
 // cut by a slot must re-facet into a planar B-rep for the boolean (which cannot consume a full
 // periodic cylinder face) and stay a valid solid.
 func TestAnalyticCylinderCutPlanarizes(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

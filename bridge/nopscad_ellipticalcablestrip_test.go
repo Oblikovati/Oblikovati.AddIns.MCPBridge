@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopEllipticalCableStrip(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "stripW", "10 mm")
 	s := addSketchOn(t, cs)

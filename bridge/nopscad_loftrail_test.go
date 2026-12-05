@@ -10,6 +10,7 @@ import (
 // app uses: a loft between two equal circles with a guide RAIL that bulges to x=3.5 must follow
 // the rail, holding more volume than the un-railed (ruled) cylinder.
 func TestNopLoftRail(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	// Bottom circle r=2 on XY.
 	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)

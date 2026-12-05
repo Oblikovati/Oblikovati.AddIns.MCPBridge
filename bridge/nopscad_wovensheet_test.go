@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopWovenSheet(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addChequerTiles(t, cs, 0, "new")
 	addChequerTiles(t, cs, 1, "join")

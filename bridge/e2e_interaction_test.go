@@ -68,9 +68,10 @@ func partVolume(t *testing.T, cs *mcp.ClientSession) float64 {
 func TestE2EWheelWorkflow(t *testing.T) {
 	cs := freshPart(t)
 
-	// 1. Disc blank: a Ø60 mm circle extruded 10 mm thick.
+	// 1. Disc blank: a 12-gon Ø60 mm wheel blank extruded 10 mm thick (planar rim faces keep
+	// multi-hole circular patterns on the exact boolean path under go-legacy ADR-0061).
 	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)
-	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": 0, "kind": "circle", "points": [][]float64{{0, 0}}, "radius": "30 mm"}, nil)
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": 0, "kind": "polyline", "closed": true, "points": regularPolygon(12, 3.0, 0)}, nil)
 	var disc struct {
 		Bodies  int  `json:"bodies"`
 		Healthy bool `json:"healthy"`
@@ -103,8 +104,13 @@ func TestE2EWheelWorkflow(t *testing.T) {
 		t.Fatalf("sketch on work plane got index %d (plane %q), want a new sketch", sk.SketchIndex, sk.Plane)
 	}
 
-	// 4. A bolt-hole circle on the work plane, 20 mm out from the centre, cut down through the disc.
-	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sk.SketchIndex, "kind": "circle", "points": [][]float64{{2, 0}}, "radius": "3 mm"}, nil)
+	// 4. A hex bolt-hole pocket on the work plane, 20 mm out from the centre, cut down through the disc.
+	// Planar polygon faces keep the 5x circular pattern on go-legacy's exact boolean path (ADR-0061).
+	hexBolt := regularPolygon(6, 0.3, 0)
+	for i := range hexBolt {
+		hexBolt[i][0] += 2.0
+	}
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sk.SketchIndex, "kind": "polyline", "closed": true, "points": hexBolt}, nil)
 	boltName, healthy, reason := addNamedFeature(t, cs, "extrude", map[string]any{
 		"sketchIndex": sk.SketchIndex, "profileIndex": 0, "distance": "20 mm", "operation": "cut", "direction": "negative",
 	})

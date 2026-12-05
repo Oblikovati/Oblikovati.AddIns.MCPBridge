@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopExtrusionCenterSection(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addBoxFeature(t, cs, [][]float64{{-0.1, -1}, {0.1, 1}}, "2 mm", "20 mm", "1.2 mm", "new", "extrusion vertical spar")
 	addBoxFeature(t, cs, [][]float64{{-1, -0.1}, {1, 0.1}}, "20 mm", "2 mm", "1.2 mm", "join", "extrusion cross spar")

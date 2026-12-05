@@ -16,6 +16,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/spring.scad (a helical swept wire).
 func TestNopSpringCoil(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "R", "expression": "5 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "wire", "expression": "1 mm"}, nil)

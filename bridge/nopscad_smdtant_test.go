@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopSmdTant(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addBoxFeature(t, cs, [][]float64{{-0.36, -0.21}, {0.36, 0.21}}, "7.2 mm", "4.2 mm", "2.4 mm", "new", "smd tantalum body")
 	for _, x := range []float64{-0.41, 0.41} {

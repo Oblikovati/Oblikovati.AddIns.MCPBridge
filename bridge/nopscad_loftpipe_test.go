@@ -51,6 +51,7 @@ func annulusSketch(t *testing.T, cs *mcp.ClientSession, sketchIndex int, outerR,
 // meshing — a watertight bore rather than a filled cone — over the same router path the live
 // app uses. Volume = outer cone frustum − inner cone frustum.
 func TestNopLoftPipe(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "ro1", "expression": "20 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "ri1", "expression": "15 mm"}, nil)

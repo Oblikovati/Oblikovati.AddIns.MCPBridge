@@ -8,6 +8,7 @@ import (
 )
 
 func TestNopRdElectrolytic(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	s := addSketchOn(t, cs)
 	addConstrainedCircle(t, cs, s, []float64{0, 0}, "9.6 mm", "9.6 mm")

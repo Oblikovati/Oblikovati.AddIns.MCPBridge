@@ -28,6 +28,7 @@ var dipOctagonXY = [][]float64{
 // reach. (The pin-1 index notch is excluded — see kernel/brep TestBlindStraddleCurvedCutWatertight,
 // the open spec for a planar-arrangement bug it triggers.)
 func TestNopDip(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

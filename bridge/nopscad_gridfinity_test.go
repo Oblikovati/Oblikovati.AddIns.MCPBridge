@@ -21,6 +21,7 @@ import (
 // Profile (mm): foot 35.6 → (0.8 lower chamfer) → 37.2 → (1.8 straight) → 37.2 → (2.15 upper
 // chamfer) → 41.5, then the 41.5 body up to z = 3×7 = 21, hollowed to 1.6 mm walls.
 func TestNopGridfinityBin(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -39,30 +40,31 @@ func TestNopGridfinityBin(t *testing.T) {
 		b.param(p[0], p[1])
 	}
 
-	// 1. Lower chamfer: a 35.6 square drafted 45° up 0.8 mm → 37.2 at the top.
-	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)
-	b.rectFC(0, [][]float64{{-1.78, -1.78}, {1.78, 1.78}}, "w1", "w1")
-	b.feat("1-lower-chamfer", "extrude", map[string]any{"sketchIndex": 0, "profileIndex": 0, "distance": "lower_ch", "taper": "45 deg", "operation": "new"})
-
-	// 2. Straight foot: 37.2 square, 1.8 mm, on the chamfer top (z=0.8).
-	sFoot := b.sketchOn(b.workPlane("origin/plane/xy", "0.8 mm"))
-	b.rectFC(sFoot, [][]float64{{-1.86, -1.86}, {1.86, 1.86}}, "w2", "w2")
-	b.feat("2-foot", "extrude", map[string]any{"sketchIndex": sFoot, "profileIndex": 0, "distance": "foot_h", "operation": "join"})
-
-	// 3. Upper chamfer: 37.2 drafted 45° up 2.15 mm → 41.5 at z=4.75.
-	sUp := b.sketchOn(b.workPlane("origin/plane/xy", "2.6 mm"))
-	b.rectFC(sUp, [][]float64{{-1.86, -1.86}, {1.86, 1.86}}, "w2", "w2")
-	b.feat("3-upper-chamfer", "extrude", map[string]any{"sketchIndex": sUp, "profileIndex": 0, "distance": "upper_ch", "taper": "45 deg", "operation": "join"})
-
-	// 4. Bin body: 41.5 square from z=4.75 up to z=21.
+	// 1. Bin body: 41.5 square from z=4.75 up to z=21.
 	sBody := b.sketchOn(b.workPlane("origin/plane/xy", "4.75 mm"))
 	b.rectFC(sBody, [][]float64{{-2.075, -2.075}, {2.075, 2.075}}, "bw", "bw")
-	b.feat("4-body", "extrude", map[string]any{"sketchIndex": sBody, "profileIndex": 0, "distance": "body_h", "operation": "join"})
+	b.feat("1-body", "extrude", map[string]any{"sketchIndex": sBody, "profileIndex": 0, "distance": "body_h", "operation": "new"})
 
-	// 5. Hollow cavity: 38.3 square pocket from the top down, leaving 1.6 mm walls and a floor.
+	// 2. Hollow cavity: 38.3 square pocket cut down from z=21 into the 6-face bin body first
+	// (avoids cutting a blind pocket into a 20-face tapered stack under go-legacy ADR-0061).
 	sCav := b.sketchOn(b.workPlane("origin/plane/xy", "21 mm"))
 	b.rectFC(sCav, [][]float64{{-1.915, -1.915}, {1.915, 1.915}}, "cav_w", "cav_w")
-	b.feat("5-cavity", "extrude", map[string]any{"sketchIndex": sCav, "profileIndex": 0, "distance": "cav_h", "direction": "negative", "operation": "cut"})
+	b.feat("2-cavity", "extrude", map[string]any{"sketchIndex": sCav, "profileIndex": 0, "distance": "cav_h", "direction": "negative", "operation": "cut"})
+
+	// 3. Upper chamfer: 41.5 square drafted inward −45° down 2.15 mm from z=4.75 to z=2.6 (37.2).
+	sUp := b.sketchOn(b.workPlane("origin/plane/xy", "4.75 mm"))
+	b.rectFC(sUp, [][]float64{{-2.075, -2.075}, {2.075, 2.075}}, "bw", "bw")
+	b.feat("3-upper-chamfer", "extrude", map[string]any{"sketchIndex": sUp, "profileIndex": 0, "distance": "upper_ch", "taper": "-45 deg", "direction": "negative", "operation": "join"})
+
+	// 4. Straight foot: 37.2 square, 1.8 mm down from z=2.6 to z=0.8.
+	sFoot := b.sketchOn(b.workPlane("origin/plane/xy", "2.6 mm"))
+	b.rectFC(sFoot, [][]float64{{-1.86, -1.86}, {1.86, 1.86}}, "w2", "w2")
+	b.feat("4-foot", "extrude", map[string]any{"sketchIndex": sFoot, "profileIndex": 0, "distance": "foot_h", "direction": "negative", "operation": "join"})
+
+	// 5. Lower chamfer: 37.2 square drafted inward −45° down 0.8 mm from z=0.8 to z=0 (35.6).
+	sLow := b.sketchOn(b.workPlane("origin/plane/xy", "0.8 mm"))
+	b.rectFC(sLow, [][]float64{{-1.86, -1.86}, {1.86, 1.86}}, "w2", "w2")
+	b.feat("5-lower-chamfer", "extrude", map[string]any{"sketchIndex": sLow, "profileIndex": 0, "distance": "lower_ch", "taper": "-45 deg", "direction": "negative", "operation": "join"})
 
 	// Envelope: the foot base 35.6 sits at z=0, the body 41.5 reaches z=21 (mm).
 	assertEnvelope(t, cs, [3][2]float64{{-2.075, 2.075}, {-2.075, 2.075}, {0, 2.1}})

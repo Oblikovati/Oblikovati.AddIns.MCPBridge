@@ -95,6 +95,7 @@ func buildMobius(t *testing.T, cs *mcp.ClientSession, n int, rCm, wCm, tCm float
 // surface area ≈ 2(w+t)·2πR (one-sided), independent of the twist. Faceting into N straight
 // segments shortens the path by <0.5% for N=24, so a 3% tolerance is comfortable.
 func TestE2EMobiusStrip(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	const n, rCm, wCm, tCm = 24, 3.0, 1.6, 0.2 // ring 30 mm, band 16×2 mm (model units = cm)
 	buildMobius(t, cs, n, rCm, wCm, tCm, "rect")
@@ -116,6 +117,7 @@ func TestE2EMobiusStrip(t *testing.T) {
 // still close seamlessly with the right mass: an elliptical band (semi-axes a,b) swept along the
 // ring centroid has volume π·a·b·2πR.
 func TestE2EMobiusStripEllipse(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	const n, rCm, wCm, tCm = 24, 3.0, 1.6, 0.2
 	buildMobius(t, cs, n, rCm, wCm, tCm, "ellipse")

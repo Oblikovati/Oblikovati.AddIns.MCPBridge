@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopWireLink(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, x := range []float64{-0.6, 0.6} {
 		s := addSketchOn(t, cs)

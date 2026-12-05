@@ -91,6 +91,7 @@ func bottomFaceKey(t *testing.T, cs *mcp.ClientSession) string {
 
 // TestNopBoxTray builds the base tray; buildBoxTray's feat() validates every step.
 func TestNopBoxTray(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -108,6 +109,7 @@ func TestNopBoxTray(t *testing.T) {
 
 // TestNopBoxLid builds the lid.
 func TestNopBoxLid(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -127,6 +129,7 @@ func TestNopBoxLid(t *testing.T) {
 // side-wall pairs (X and Y), which align the lid over the tray — the static, fastened-box
 // constraint path (vs the jointed PT_camera / hinge assemblies). Asserts the lid's DOF drops.
 func TestBoxAssembly(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

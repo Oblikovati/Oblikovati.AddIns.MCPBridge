@@ -19,6 +19,7 @@ import (
 // Reference: NopSCADlib/vitamins/pulley.scad (a smooth/flanged pulley: hub, flanges, channel,
 // bore — the teeth, an OpenSCAD hull() per tooth, are a separable refinement).
 func TestNopPulleyGrooved(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	pulleyProfile(t, cs)
 

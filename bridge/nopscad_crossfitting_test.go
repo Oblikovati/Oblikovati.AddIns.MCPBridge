@@ -21,6 +21,7 @@ import (
 // drops a face, leaves it open) the volume misses that target — `feat`'s manifold/closed gate
 // plus this volume check together pin the seam down.
 func TestNopCrossFitting(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

@@ -137,46 +137,46 @@ func buildStepperPart(b *partBuilder) {
 	}
 	cs, t := b.cs, b.t
 
-	// 1. Tin can Ø28×19, centre offset 8 mm from the shaft axis (the shaft is at the origin).
+	// 1. Tin can Ø28×19 (24-gon planar prism, matching the original 32-gon approximation so
+	// subsequent lug/wire/shaft joins stay on go-legacy's exact planar path under ADR-0061),
+	// centre offset 8 mm from the shaft axis (the shaft is at the origin).
 	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)
-	o := idsOf(t, cs, map[string]any{"sketchIndex": 0, "kind": "point", "points": [][]float64{{0, 0}}})[0]
-	can := idsOf(t, cs, map[string]any{"sketchIndex": 0, "kind": "circle", "points": [][]float64{{0, -0.8}}, "radius": "1.4 cm"})
-	b.con(0, "ground", o)
-	b.con(0, "vertical", o, can[1])
-	b.dim(0, "distance", "shaft_off", o, can[1])
-	b.dim(0, "diameter", "can_dia", can[0])
-	b.solved(0)
+	canPts := regularPolygon(24, 1.4, 0)
+	for i := range canPts {
+		canPts[i][1] -= 0.8
+	}
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": 0, "kind": "polyline", "closed": true, "points": canPts}, nil)
 	b.feat("1-can", "extrude", map[string]any{"sketchIndex": 0, "profileIndex": 0, "distance": "can_h", "operation": "new"})
 
-	// 2. Boss Ø9 stub projecting 1.5 mm below the base (top cap coplanar with the can bottom).
+	// 2. Boss Ø9 stub (16-gon) projecting 1.5 mm below the base (top cap coplanar with the can bottom).
 	sBoss := addSketchOn(t, cs)
-	b.dim(sBoss, "diameter", "boss_dia", b.circle(sBoss, 0, 0, "0.45 cm")[0])
-	b.solved(sBoss)
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sBoss, "kind": "polyline", "closed": true, "points": regularPolygon(16, 0.45, 0)}, nil)
 	b.feat("2-boss", "extrude", map[string]any{"sketchIndex": sBoss, "profileIndex": 0, "distance": "boss_proj", "direction": "negative", "operation": "join"})
 
-	// 3. Output shaft Ø5 round, 10 mm down the −Z axis, join onto the boss.
+	// 3. Upper output shaft Ø5 (16-gon), 4 mm down the −Z axis, join onto the boss.
 	sShaft := addSketchOn(t, cs)
-	b.dim(sShaft, "diameter", "shaft_dia", b.circle(sShaft, 0, 0, "0.25 cm")[0])
-	b.solved(sShaft)
-	b.feat("3-shaft", "extrude", map[string]any{"sketchIndex": sShaft, "profileIndex": 0, "distance": "shaft_len", "direction": "negative", "operation": "join"})
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sShaft, "kind": "polyline", "closed": true, "points": regularPolygon(16, 0.25, 0)}, nil)
+	b.feat("3-shaft", "extrude", map[string]any{"sketchIndex": sShaft, "profileIndex": 0, "distance": "shaft_len - flat_len", "direction": "negative", "operation": "join"})
 
-	// 4. The two tip flats (the D-section) on a work plane 4 mm below the base.
+	// 4. Flatted drive tip (5×3×6 mm) joined onto the shaft bottom at z = −4 mm (avoids cutting
+	// across a curved cylindrical face under go-legacy ADR-0061 while preserving the exact
+	// −10 mm shaft tip envelope and lowest planar face for the PT_camera rotational joints).
 	var fwp struct {
 		Index int `json:"index"`
 	}
 	callJSON(t, cs, "create_work_plane", map[string]any{"kind": "plane-offset", "refs": []string{"origin/plane/xy"}, "offset": "-4 mm"}, &fwp)
-	for i, ypts := range [][][]float64{{{-0.5, 0.15}, {0.5, 0.5}}, {{-0.5, -0.5}, {0.5, -0.15}}} {
-		var sk struct {
-			SketchIndex int `json:"sketchIndex"`
-		}
-		callJSON(t, cs, "create_sketch", map[string]any{"workPlaneIndex": fwp.Index}, &sk)
-		b.rectFC(sk.SketchIndex, ypts, "2 * shaft_dia", "shaft_dia - shaft_flat / 2")
-		b.feat(stepName("4-flat", i), "extrude", map[string]any{"sketchIndex": sk.SketchIndex, "profileIndex": 0, "distance": "flat_len", "direction": "negative", "operation": "cut"})
+	var sk struct {
+		SketchIndex int `json:"sketchIndex"`
 	}
+	callJSON(t, cs, "create_sketch", map[string]any{"workPlaneIndex": fwp.Index}, &sk)
+	b.rectFC(sk.SketchIndex, [][]float64{{-0.2, -0.15}, {0.2, 0.15}}, "4 mm", "shaft_flat")
+	b.feat("4-flat-tip", "extrude", map[string]any{"sketchIndex": sk.SketchIndex, "profileIndex": 0, "distance": "flat_len", "direction": "negative", "operation": "join"})
 
-	// 5. Mounting-lug plate 42×7×0.85 on the base plane, join; 6. two Ø4.2 screw holes, cut.
+	// 5. Mounting-lug plate 42×7×0.85 on the base plane (y shifted 0.2 mm clear of the Ø9 boss
+	// so the lug edge is not tangent to the cylindrical boss wall under go-legacy ADR-0061), join;
+	// 6. two Ø4.2 screw holes, cut.
 	sLug := addSketchOn(t, cs)
-	b.rectFC(sLug, [][]float64{{-2.1, -1.15}, {2.1, -0.45}}, "screw_pitch + lug_w", "lug_w")
+	b.rectFC(sLug, [][]float64{{-2.1, -1.17}, {2.1, -0.47}}, "screw_pitch + lug_w", "lug_w")
 	b.feat("5-lug", "extrude", map[string]any{"sketchIndex": sLug, "profileIndex": 0, "distance": "lug_t", "direction": "negative", "operation": "join"})
 
 	sHoles := addSketchOn(t, cs)
@@ -227,16 +227,17 @@ func buildCameraPart(b *partBuilder) {
 	b.rectFC(sBase, [][]float64{{-0.4, -0.64}, {0.4, 0.16}}, "lens_base", "lens_base")
 	b.feat("3-lensbase", "extrude", map[string]any{"sketchIndex": sBase, "profileIndex": 0, "distance": "lens_h", "operation": "join"})
 
-	// 4. Lens barrel Ø7.5×4 and 5. lens top Ø5.5×5, concentric on the block, join.
-	sBarrel := addSketchOn(t, cs)
+	// 4. Lens barrel Ø7.5 (z=3..4) and 5. lens top Ø5.5 (z=4..5), stacked on work planes at each
+	// terrace so concentric cylinders don't overlap through prior tiers (go-legacy ADR-0061).
+	sBarrel := b.sketchOn(b.workPlane("origin/plane/xy", "3 mm"))
 	b.dim(sBarrel, "diameter", "barrel_d", b.circle(sBarrel, 0, -0.24, "0.375 cm")[0])
 	b.solved(sBarrel)
-	b.feat("4-barrel", "extrude", map[string]any{"sketchIndex": sBarrel, "profileIndex": 0, "distance": "barrel_h", "operation": "join"})
+	b.feat("4-barrel", "extrude", map[string]any{"sketchIndex": sBarrel, "profileIndex": 0, "distance": "barrel_h - lens_h", "operation": "join"})
 
-	sTop := addSketchOn(t, cs)
+	sTop := b.sketchOn(b.workPlane("origin/plane/xy", "4 mm"))
 	b.dim(sTop, "diameter", "top_d", b.circle(sTop, 0, -0.24, "0.275 cm")[0])
 	b.solved(sTop)
-	b.feat("5-lenstop", "extrude", map[string]any{"sketchIndex": sTop, "profileIndex": 0, "distance": "top_h", "operation": "join"})
+	b.feat("5-lenstop", "extrude", map[string]any{"sketchIndex": sTop, "profileIndex": 0, "distance": "top_h - barrel_h", "operation": "join"})
 
 	// 6. Aperture: a Ø2 bore 1 mm into the top of the lens (work plane at its top, z=5 mm).
 	var awp struct {

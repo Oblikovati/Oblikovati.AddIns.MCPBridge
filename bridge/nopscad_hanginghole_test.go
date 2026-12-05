@@ -8,6 +8,7 @@ import (
 )
 
 func TestNopHangingHole(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "supportW", "9 mm")
 	addNopParam(t, cs, "supportH", "5 mm")

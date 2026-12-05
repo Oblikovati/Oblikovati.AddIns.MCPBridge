@@ -18,6 +18,7 @@ import (
 //	module gm_shaft_shape(type) difference(circle(r), translate([-r+shaft.y,…]) square(…));
 //	FIT0492_A shaft = [d=6, flat=5.5, …]; flat plane sits at x = -r + flat = 2.5.
 func TestNopGmShaft(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "d", "expression": "6 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "len", "expression": "12 mm"}, nil)

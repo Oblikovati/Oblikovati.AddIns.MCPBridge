@@ -17,6 +17,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/pcb.scad (a board with a corner hole pattern).
 func TestNopPcbHoleGrid(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "L", "expression": "40 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "W", "expression": "30 mm"}, nil)

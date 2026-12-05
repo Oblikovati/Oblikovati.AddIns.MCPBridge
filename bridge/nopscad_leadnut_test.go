@@ -17,6 +17,7 @@ import (
 // Reference: NopSCADlib/vitamins/leadnut.scad (the flange: circle(flange_d) − bore − screw
 // holes on hole_pitch at i·360/holes).
 func TestNopLeadnutFlange(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "flangeD", "expression": "22 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "flangeT", "expression": "3.5 mm"}, nil)

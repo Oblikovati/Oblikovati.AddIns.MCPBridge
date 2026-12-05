@@ -42,6 +42,7 @@ func topPlanarFaceRef(t *testing.T, cs *mcp.ClientSession) string {
 // condition, must flare out tangent to the planar top — holding measurably more volume than the
 // ruled (Free) frustum between the same boundaries.
 func TestNopLoftFaceTangent(t *testing.T) {
+	t.Parallel()
 	loftFromCyl := func(condition string) float64 {
 		cs := freshPart(t)
 		// Cylinder: extrude a circle r=2 up 3 mm.

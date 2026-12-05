@@ -19,6 +19,7 @@ import (
 // ∫₀ʰ (a−2z·tan|θ|)² dz = (a³ − (a−2h·tan|θ|)³)/(6·tan|θ|). Draft was previously unexercised by
 // the corpus march, so this both covers it and pins the taper geometry/sign.
 func TestNopDraftTaperedBox(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

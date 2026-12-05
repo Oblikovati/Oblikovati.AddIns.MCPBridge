@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopBeltb(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	s := addSketchOn(t, cs)
 	addConstrainedCircle(t, cs, s, []float64{0, 0}, "8 mm", "8 mm")

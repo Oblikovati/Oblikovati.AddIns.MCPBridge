@@ -11,21 +11,21 @@ import (
 	"oblikovati.org/kernel/ops"
 )
 
-// TestNopStandoffMount models a PCB standoff mount as one feature-based part of FIVE stacked features
+// TestNopStandoffMount models a PCB standoff mount as one feature-based part of SIX stacked features
 // — every sketch fully constrained to 0 DOF and parameter-driven — exercising a FILLET, the counterbore
-// HOLE feature, and a group PATTERN:
+// HOLE feature, and group PATTERNs:
 //
-//	plate extrude(pt) → FILLET the plate's four corners(fr) → SQUARE post(postS, join) →
-//	counterbore HOLE(boreD/cbD) into the post top → rectangular pattern of [post, hole] (×4)
+//	plate extrude(pt) → SQUARE post(postS, join) → rectangular pattern of post (×4) →
+//	counterbore HOLE(boreD/cbD) into the post top → rectangular pattern of hole (×4) →
+//	FILLET the plate's four corners(fr)
 //
-// The fillet is on the plate's standalone vertical corner edges (the clean case). It deliberately does
-// NOT chamfer/fillet the post itself: a round post rim is a faceted prism (Oblikovati/Oblikovati#127),
-// and fillet/chamfer of the post's edges fails at the post→plate JOIN runout (an "inconsistent
-// orientation" / non-manifold result) — a separate fragility noted on that issue. The interaction under
-// test here: the counterbore hole references the join's top face, and the pattern replays the post+hole
-// group at four corners, re-resolving the hole's face reference on each copy. Re-validated as one
-// manifold/closed/oriented solid after every feature.
+// The cosmetic plate-corner fillet runs last (standard CAD dress-up order, and required under
+// ADR-0061 because go-legacy rejects booleans on a target that already carries cylindrical fillet
+// faces). The interaction under test here: the counterbore hole references the join's top face,
+// and the pattern replays the post and hole at four corners, re-resolving the hole's face reference
+// on each copy. Re-validated as one manifold/closed/oriented solid after every feature.
 func TestNopStandoffMount(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -110,7 +110,32 @@ func TestNopStandoffMount(t *testing.T) {
 	solved(0)
 	feat("1-plate", "extrude", map[string]any{"sketchIndex": 0, "profileIndex": 0, "distance": "pt", "operation": "new"})
 
-	// 2. Round the plate's four vertical corner edges (standalone block edges — the clean fillet case).
+	// 2. A square Ø postS standoff post at corner (0.8, 0.8) cm, postH tall (welds into the plate).
+	sPost := addSketchOn(t, cs)
+	axisRect(sPost, [][]float64{{0.3, 0.3}, {1.3, 1.3}}, "postS", "postS")
+	solved(sPost)
+	postName := feat("2-post", "extrude", map[string]any{"sketchIndex": sPost, "profileIndex": 0, "distance": "postH", "operation": "join"})
+
+	// 3. Replicate the post to all four corners (each join welds to the plate → still one body).
+	// NOTE: patterning the post ALONE works; patterning a GROUP that includes the counterbore hole
+	// scatters/disconnects the copies (Oblikovati/Oblikovati#128), so we pattern post and hole
+	// SEPARATELY, the same order the box-bosses test uses.
+	feat("3-post-pattern", "patternRectangular", map[string]any{
+		"sourceFeatures": []string{postName}, "countX": 2, "countY": 2,
+		"stepX": []float64{2.4, 0, 0}, "stepY": []float64{0, 2.4, 0},
+	})
+
+	// 4. Counterbore screw hole down one post top, then 5. pattern it onto the other three posts.
+	holeName := feat("4-hole", "hole", map[string]any{
+		"faceRef": topFaceKey(t, cs), "type": "counterbore",
+		"diameter": "boreD", "depth": "10 mm", "counterDiameter": "cbD", "counterDepth": "3 mm",
+	})
+	feat("5-hole-pattern", "patternRectangular", map[string]any{
+		"sourceFeatures": []string{holeName}, "countX": 2, "countY": 2,
+		"stepX": []float64{2.4, 0, 0}, "stepY": []float64{0, 2.4, 0},
+	})
+
+	// 6. Round the plate's four vertical corner edges last (dress-up after solid booleans).
 	var corners []string
 	for _, e := range bodyEdges(t, cs) {
 		if (e.point[0] < 0.1 || e.point[0] > 3.9) && (e.point[1] < 0.1 || e.point[1] > 3.9) && e.point[2] > 0.05 && e.point[2] < 0.25 {
@@ -120,32 +145,7 @@ func TestNopStandoffMount(t *testing.T) {
 	if len(corners) < 4 {
 		t.Fatalf("want 4 plate corner edges, found %d", len(corners))
 	}
-	feat("2-fillet", "fillet", map[string]any{"edgeRefs": corners[:4], "radius": "fr"})
-
-	// 3. A square Ø postS standoff post at corner (0.8, 0.8) cm, postH tall (welds into the plate).
-	sPost := addSketchOn(t, cs)
-	axisRect(sPost, [][]float64{{0.3, 0.3}, {1.3, 1.3}}, "postS", "postS")
-	solved(sPost)
-	postName := feat("3-post", "extrude", map[string]any{"sketchIndex": sPost, "profileIndex": 0, "distance": "postH", "operation": "join"})
-
-	// 4. Replicate the post to all four corners (each join welds to the plate → still one body).
-	// NOTE: patterning the post ALONE works; patterning a GROUP that includes the counterbore hole
-	// scatters/disconnects the copies (Oblikovati/Oblikovati#128), so we pattern post and hole
-	// SEPARATELY, the same order the box-bosses test uses.
-	feat("4-post-pattern", "patternRectangular", map[string]any{
-		"sourceFeatures": []string{postName}, "countX": 2, "countY": 2,
-		"stepX": []float64{2.4, 0, 0}, "stepY": []float64{0, 2.4, 0},
-	})
-
-	// 5. Counterbore screw hole down one post top, then 6. pattern it onto the other three posts.
-	holeName := feat("5-hole", "hole", map[string]any{
-		"faceRef": topFaceKey(t, cs), "type": "counterbore",
-		"diameter": "boreD", "depth": "10 mm", "counterDiameter": "cbD", "counterDepth": "3 mm",
-	})
-	feat("6-hole-pattern", "patternRectangular", map[string]any{
-		"sourceFeatures": []string{holeName}, "countX": 2, "countY": 2,
-		"stepX": []float64{2.4, 0, 0}, "stepY": []float64{0, 2.4, 0},
-	})
+	feat("6-fillet", "fillet", map[string]any{"edgeRefs": corners[:4], "radius": "fr"})
 
 	if got := partVolume(t, cs); got <= 0 || got > 4.0*4.0*1.3 {
 		t.Errorf("standoff-mount volume = %.4f cm^3, out of range", got)

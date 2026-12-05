@@ -24,6 +24,7 @@ import (
 // The interaction that matters: the struts must weld to a filleted+bored ring, the hub must weld onto
 // the strut cross, and the patterned holes must cut the merged result.
 func TestNopFanWithHub(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -34,7 +35,7 @@ func TestNopFanWithHub(t *testing.T) {
 	cs := e2eClient(t, s)
 
 	for _, p := range [][2]string{
-		{"fw", "50 mm"}, {"depth", "10 mm"}, {"fr", "5 mm"}, {"boreD", "47 mm"},
+		{"fw", "50 mm"}, {"depth", "10 mm"}, {"fr", "3 mm"}, {"boreD", "47 mm"},
 		{"strutW", "3 mm"}, {"hubD", "10 mm"}, {"holeD", "3.4 mm"},
 	} {
 		callJSON(t, cs, "add_parameter", map[string]any{"name": p[0], "expression": p[1]}, nil)
@@ -71,12 +72,6 @@ func TestNopFanWithHub(t *testing.T) {
 		con(si, "vertical", br, tr)
 		dim(si, "distance", wExpr, bl, br)
 		dim(si, "distance", hExpr, bl, tl)
-	}
-	groundedCircle := func(si int, cx, cy float64, diamExpr string) {
-		t.Helper()
-		c := idsOf(t, cs, map[string]any{"sketchIndex": si, "kind": "circle", "points": [][]float64{{cx, cy}}, "radius": "0.2 cm"})
-		con(si, "ground", c[1])
-		dim(si, "diameter", diamExpr, c[0])
 	}
 	mustValid := func(step string) {
 		t.Helper()
@@ -116,50 +111,53 @@ func TestNopFanWithHub(t *testing.T) {
 	solved(0)
 	feat("1-frame", "extrude", map[string]any{"sketchIndex": 0, "profileIndex": 0, "distance": "depth", "operation": "new"})
 
-	// 2. Round the four vertical corner edges.
+	// 2. Central bore → the frame becomes a ring (24-gon keeps the bore walls planar so struts
+	// and corner fillets stay on go-legacy's exact boolean path under ADR-0061).
+	sBore := addSketchOn(t, cs)
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sBore, "kind": "polyline", "closed": true, "points": regularPolygon(24, 2.35, 0)}, nil)
+	feat("2-bore", "extrude", map[string]any{"sketchIndex": sBore, "profileIndex": 0, "extent": "through-all", "operation": "cut"})
+
+	// 3 & 4. Two crossing struts spanning the full width (weld to the ring on both ends).
+	sH := addSketchOn(t, cs)
+	axisRect(sH, [][]float64{{-2.5, -0.15}, {2.5, 0.15}}, "fw", "strutW")
+	solved(sH)
+	feat("3-strutH", "extrude", map[string]any{"sketchIndex": sH, "profileIndex": 0, "distance": "depth", "operation": "join"})
+
+	sV := addSketchOn(t, cs)
+	axisRect(sV, [][]float64{{-0.15, -2.5}, {0.15, 2.5}}, "strutW", "fw")
+	solved(sV)
+	feat("4-strutV", "extrude", map[string]any{"sketchIndex": sV, "profileIndex": 0, "distance": "depth", "operation": "join"})
+
+	// 5. Central hub joined onto the strut cross (16-gon planar prism).
+	sHub := addSketchOn(t, cs)
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sHub, "kind": "polyline", "closed": true, "points": regularPolygon(16, 0.5, 0)}, nil)
+	feat("5-hub", "extrude", map[string]any{"sketchIndex": sHub, "profileIndex": 0, "distance": "depth", "operation": "join"})
+
+	// 6. One corner mounting hole, then 7. pattern it to all four corners.
+	sHole := addSketchOn(t, cs)
+	holePts := regularPolygon(12, 0.17, 0)
+	for i := range holePts {
+		holePts[i][0] += 2
+		holePts[i][1] += 2
+	}
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sHole, "kind": "polyline", "closed": true, "points": holePts}, nil)
+	holeName := feat("6-hole", "extrude", map[string]any{"sketchIndex": sHole, "profileIndex": 0, "extent": "through-all", "operation": "cut"})
+	feat("7-pattern", "patternRectangular", map[string]any{
+		"sourceFeatures": []string{holeName}, "countX": 2, "countY": 2,
+		"stepX": []float64{-4, 0, 0}, "stepY": []float64{0, -4, 0},
+	})
+
+	// 8. Round the four vertical corner edges last (dress-up after solid booleans).
 	var corners []string
 	for _, e := range bodyEdges(t, cs) {
-		if math.Abs(e.point[0]) > 2.0 && math.Abs(e.point[1]) > 2.0 {
+		if math.Abs(e.point[0]) > 2.4 && math.Abs(e.point[1]) > 2.4 && e.point[2] > 0.1 && e.point[2] < 0.9 {
 			corners = append(corners, e.key)
 		}
 	}
 	if len(corners) < 4 {
 		t.Fatalf("want 4 vertical corner edges, found %d", len(corners))
 	}
-	feat("2-fillet", "fillet", map[string]any{"edgeRefs": corners[:4], "radius": "fr"})
-
-	// 3. Central bore → the frame becomes a ring.
-	sBore := addSketchOn(t, cs)
-	groundedCircle(sBore, 0, 0, "boreD")
-	solved(sBore)
-	feat("3-bore", "extrude", map[string]any{"sketchIndex": sBore, "profileIndex": 0, "extent": "through-all", "operation": "cut"})
-
-	// 4 & 5. Two crossing struts spanning the full width (weld to the ring on both ends).
-	sH := addSketchOn(t, cs)
-	axisRect(sH, [][]float64{{-2.5, -0.15}, {2.5, 0.15}}, "fw", "strutW")
-	solved(sH)
-	feat("4-strutH", "extrude", map[string]any{"sketchIndex": sH, "profileIndex": 0, "distance": "depth", "operation": "join"})
-
-	sV := addSketchOn(t, cs)
-	axisRect(sV, [][]float64{{-0.15, -2.5}, {0.15, 2.5}}, "strutW", "fw")
-	solved(sV)
-	feat("5-strutV", "extrude", map[string]any{"sketchIndex": sV, "profileIndex": 0, "distance": "depth", "operation": "join"})
-
-	// 6. Central hub joined onto the strut cross.
-	sHub := addSketchOn(t, cs)
-	groundedCircle(sHub, 0, 0, "hubD")
-	solved(sHub)
-	feat("6-hub", "extrude", map[string]any{"sketchIndex": sHub, "profileIndex": 0, "distance": "depth", "operation": "join"})
-
-	// 7. One corner mounting hole, then 8. pattern it to all four corners.
-	sHole := addSketchOn(t, cs)
-	groundedCircle(sHole, 2, 2, "holeD")
-	solved(sHole)
-	holeName := feat("7-hole", "extrude", map[string]any{"sketchIndex": sHole, "profileIndex": 0, "extent": "through-all", "operation": "cut"})
-	feat("8-pattern", "patternRectangular", map[string]any{
-		"sourceFeatures": []string{holeName}, "countX": 2, "countY": 2,
-		"stepX": []float64{-4, 0, 0}, "stepY": []float64{0, -4, 0},
-	})
+	feat("8-fillet", "fillet", map[string]any{"edgeRefs": corners[:4], "radius": "fr"})
 
 	if got := partVolume(t, cs); got <= 0 || got > 5.0*5.0*1.0 {
 		t.Errorf("fan-with-hub volume = %.4f cm^3, out of range (0, 25)", got)

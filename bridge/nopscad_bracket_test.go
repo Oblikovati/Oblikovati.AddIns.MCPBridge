@@ -20,6 +20,7 @@ import (
 //
 // Re-validated as one manifold/closed/oriented solid after every feature.
 func TestNopBracketDraftRib(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

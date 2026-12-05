@@ -12,6 +12,7 @@ import (
 // two equal circles with an area graph that doubles the mid cross-section's area must bulge — the
 // body holds more volume than the plain (ruled) cylinder.
 func TestNopLoftAreaGraph(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	topSketch := equalCirclesPart(t, cs) // two r=2 circles, 40 mm apart (from nopscad_loftcondition_test.go)
 	if healthy, reason := applyFeature(t, cs, "loft", map[string]any{
@@ -49,6 +50,7 @@ func twoSquareSections(t *testing.T, cs *mcp.ClientSession) int {
 // twist in the correspondence; the linearly-blended twist pinches the mid section, so the body
 // holds distinctly less than the plain (auto-aligned) prism.
 func TestNopLoftMapCurve(t *testing.T) {
+	t.Parallel()
 	plain := func(withMap bool) float64 {
 		cs := freshPart(t)
 		top := twoSquareSections(t, cs)

@@ -37,6 +37,7 @@ type Server struct {
 	caller      HostCaller
 	mcp         *mcp.Server
 	events      *eventBuffer
+	toolsets    toolsetFilter
 	tools       int // how many tools registered, for the activation log line
 	stateMu     sync.Mutex
 	http        *http.Server
@@ -45,18 +46,31 @@ type Server struct {
 	healthy     bool   // true while HTTP listener is active
 }
 
-// NewServer builds the MCP server and registers all tools. It errors on a nil caller.
+// NewServer builds the MCP server and registers all tools permitted by the
+// OBK_MCP_TOOLSETS environment variable (all tools when unset or "all").
+// It errors on a nil caller.
 //
 //	srv, err := bridge.NewServer(caller)
 func NewServer(caller HostCaller) (*Server, error) {
+	return newServerWithToolsets(caller, toolsetsFromEnv())
+}
+
+// NewServerWithToolsets builds the MCP server with an explicit comma-separated
+// toolset filter (e.g. "surfacing", "sketch,inspect", or "all").
+func NewServerWithToolsets(caller HostCaller, toolsets string) (*Server, error) {
+	return newServerWithToolsets(caller, parseToolsets(toolsets))
+}
+
+func newServerWithToolsets(caller HostCaller, filter toolsetFilter) (*Server, error) {
 	if caller == nil {
 		return nil, errors.New("bridge: HostCaller is nil, expected non-nil client.Caller")
 	}
 	impl := &mcp.Implementation{Name: "oblikovati-mcp-bridge", Title: "Oblikovati", Version: version}
 	s := &Server{
-		caller: caller,
-		mcp:    mcp.NewServer(impl, &mcp.ServerOptions{Instructions: instructions}),
-		events: &eventBuffer{},
+		caller:   caller,
+		mcp:      mcp.NewServer(impl, &mcp.ServerOptions{Instructions: instructions}),
+		events:   &eventBuffer{},
+		toolsets: filter,
 	}
 	s.registerTools()
 	s.registerResources()

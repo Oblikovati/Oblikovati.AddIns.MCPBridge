@@ -8,6 +8,7 @@ import (
 )
 
 func TestNopVariacDial(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "dialR", "25 mm")
 	addNopParam(t, cs, "dialT", "3 mm")

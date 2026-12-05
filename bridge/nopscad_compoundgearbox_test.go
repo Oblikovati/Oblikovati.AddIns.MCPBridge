@@ -63,6 +63,7 @@ func zSwept(t *testing.T, res wire.DriveResult, occ uint64) float64 {
 // the idler's two coaxial stages are simplified to one blank (the two 2:1 ratios are set on the
 // constraints). Driving the input must turn the idler at 2× and the output at 4× the input.
 func TestCompoundGearbox(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

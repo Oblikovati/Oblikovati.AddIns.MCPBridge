@@ -14,6 +14,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/nut.scad
 func TestNopNutTrap(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "screwR", "1.7 mm")
 	addNopParam(t, cs, "nutR", "3.2 mm")

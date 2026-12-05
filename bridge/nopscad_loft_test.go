@@ -14,6 +14,7 @@ import (
 //
 // Reference: NopSCADlib transitions/funnels (a lofted truncated cone).
 func TestNopLoftFrustum(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "r1", "expression": "10 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "r2", "expression": "5 mm"}, nil)

@@ -17,6 +17,7 @@ import (
 //
 // Reference: NopSCADlib tapped holes / nut threads (vitamins/nut.scad, utils/thread.scad).
 func TestNopTappedHole(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "th", "expression": "10 mm"}, nil)
 	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)

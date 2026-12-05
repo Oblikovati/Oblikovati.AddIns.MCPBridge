@@ -20,6 +20,7 @@ import (
 // circle): it asserts only that the loft reaches the kernel and yields a valid manifold solid
 // (no clean analytic volume for that blend), documenting whether dissimilar-count lofting works.
 func TestNopLoftPyramid(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

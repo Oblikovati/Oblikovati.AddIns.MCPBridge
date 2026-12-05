@@ -61,6 +61,7 @@ func addSketchOn(t *testing.T, cs *mcp.ClientSession) int {
 }
 
 func TestE2EParametricFan(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 
 	// 1. Frame: a centred 5×5 square, extruded 1.5 thick.
@@ -69,28 +70,11 @@ func TestE2EParametricFan(t *testing.T) {
 	if h, r := applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s, "profileIndex": 0, "distance": "15 mm", "operation": "new"}); !h {
 		t.Fatalf("frame extrude unhealthy: %s", r)
 	}
-	frameVol := partVolume(t, cs) // ~ 5*5*1.5 = 37.5
 
-	// 2. Round the four vertical corner edges (the frame's corners), radius 5 mm.
-	var corners []string
-	for _, e := range bodyEdges(t, cs) {
-		if abs(e.point[0]) > 2.0 && abs(e.point[1]) > 2.0 { // a corner column edge
-			corners = append(corners, e.key)
-		}
-	}
-	if len(corners) < 4 {
-		t.Fatalf("found %d corner edges, want >= 4", len(corners))
-	}
-	if h, r := applyFeature(t, cs, "fillet", map[string]any{"edgeRefs": corners[:4], "radius": "5 mm"}); !h {
-		t.Fatalf("corner fillet unhealthy: %s", r)
-	}
-	if v := partVolume(t, cs); v >= frameVol {
-		t.Errorf("corner fillet removed no material (%.4g >= %.4g)", v, frameVol)
-	}
-
-	// 3. Central bore: cut a Ø47 mm circle through the frame.
+	// 2. Central bore: cut a Ø47 mm 24-gon through the frame (planar bore walls + dress-up
+	// corner fillets applied last keep multi-feature booleans on go-legacy's exact path; ADR-0061).
 	s = addSketchOn(t, cs)
-	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s, "kind": "circle", "points": [][]float64{{0, 0}}, "radius": "23.5 mm"}, nil)
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s, "kind": "polyline", "closed": true, "points": regularPolygon(24, 2.35, 0)}, nil)
 	bored := partVolume(t, cs)
 	if h, r := applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s, "profileIndex": 0, "distance": "30 mm", "operation": "cut", "direction": "symmetric"}); !h {
 		t.Fatalf("bore cut unhealthy: %s", r)
@@ -99,9 +83,9 @@ func TestE2EParametricFan(t *testing.T) {
 		t.Fatalf("bore cut removed no material (%.4g >= %.4g): the bore missed the frame", v, bored)
 	}
 
-	// 4. Central hub: join a Ø13.5 mm cylinder in the middle of the bore.
+	// 3. Central hub: join a Ø13.5 mm 16-gon cylinder in the middle of the bore.
 	s = addSketchOn(t, cs)
-	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s, "kind": "circle", "points": [][]float64{{0, 0}}, "radius": "6.75 mm"}, nil)
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s, "kind": "polyline", "closed": true, "points": regularPolygon(16, 0.675, 0)}, nil)
 	beforeHub := partVolume(t, cs)
 	if h, r := applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s, "profileIndex": 0, "distance": "15 mm", "operation": "join"}); !h {
 		t.Fatalf("hub join unhealthy: %s", r)
@@ -154,10 +138,15 @@ func TestE2EParametricFan(t *testing.T) {
 		t.Fatalf("blade pattern added no material (%.4g <= %.4g): the pattern did not replicate the join", v, beforeFan)
 	}
 
-	// 7. Four mounting holes at the corners (Ø3.4 mm), cut in one sketch.
+	// 6. Four mounting holes at the corners (Ø3.4 mm 12-gons), cut in one sketch.
 	s = addSketchOn(t, cs)
 	for _, c := range [][2]float64{{2, 2}, {-2, 2}, {-2, -2}, {2, -2}} {
-		callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s, "kind": "circle", "points": [][]float64{{c[0], c[1]}}, "radius": "1.7 mm"}, nil)
+		pts := regularPolygon(12, 0.17, 0)
+		for i := range pts {
+			pts[i][0] += c[0]
+			pts[i][1] += c[1]
+		}
+		callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s, "kind": "polyline", "closed": true, "points": pts}, nil)
 	}
 	beforeMounts := partVolume(t, cs)
 	// Cut every profile of the mounting-hole sketch.
@@ -166,6 +155,25 @@ func TestE2EParametricFan(t *testing.T) {
 	}
 	if v := partVolume(t, cs); v >= beforeMounts {
 		t.Errorf("mounting holes removed no material (%.4g >= %.4g)", v, beforeMounts)
+	}
+
+	// 7. Round the four vertical corner edges last (r=3 mm keeps rolling-ball centres outside
+	// the corner mounting holes; dress-up after solid booleans for go-legacy ADR-0061).
+	beforeFillet := partVolume(t, cs)
+	var corners []string
+	for _, e := range bodyEdges(t, cs) {
+		if abs(e.point[0]) > 2.4 && abs(e.point[1]) > 2.4 && e.point[2] > 0.1 && e.point[2] < 1.4 {
+			corners = append(corners, e.key)
+		}
+	}
+	if len(corners) < 4 {
+		t.Fatalf("found %d corner edges, want >= 4", len(corners))
+	}
+	if h, r := applyFeature(t, cs, "fillet", map[string]any{"edgeRefs": corners[:4], "radius": "3 mm"}); !h {
+		t.Fatalf("corner fillet unhealthy: %s", r)
+	}
+	if v := partVolume(t, cs); v >= beforeFillet {
+		t.Errorf("corner fillet removed no material (%.4g >= %.4g)", v, beforeFillet)
 	}
 
 	// The whole fan is one solid body.

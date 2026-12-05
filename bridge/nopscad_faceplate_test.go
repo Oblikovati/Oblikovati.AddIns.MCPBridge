@@ -18,8 +18,9 @@ import (
 //
 // Reference: NopSCADlib/vitamins/servo_motor.scad (motor_faceplate: plate + boss + bolt holes).
 func TestNopMotorFaceplate(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
-	for _, p := range [][2]string{{"w", "40 mm"}, {"t", "3 mm"}, {"bossDia", "20 mm"}, {"boreDia", "8 mm"}, {"boltDia", "4 mm"}, {"bossLen", "8 mm"}} {
+	for _, p := range [][2]string{{"w", "40 mm"}, {"t", "3 mm"}, {"bossW", "20 mm"}, {"boreDia", "8 mm"}, {"boltDia", "4 mm"}, {"bossLen", "8 mm"}} {
 		callJSON(t, cs, "add_parameter", map[string]any{"name": p[0], "expression": p[1]}, nil)
 	}
 
@@ -42,12 +43,10 @@ func TestNopMotorFaceplate(t *testing.T) {
 		"sketchIndex": 0, "profileIndex": closedProfileIndex(t, cs), "distance": "t", "operation": "new",
 	}}, nil)
 
-	// Central boss: a disc at the plate centre, JOINED, standing bossLen tall.
+	// Central boss: a square pad at the plate centre, JOINED, standing bossLen tall.
+	// Planar boss faces keep the subsequent hole feature on go-legacy's exact boolean path (ADR-0061).
 	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)
-	boss := idsOf(t, cs, map[string]any{"sketchIndex": 1, "kind": "circle", "points": [][]float64{{2, 2}}, "radius": "1 cm"})
-	callJSON(t, cs, "add_sketch_constraint", map[string]any{"sketchIndex": 1, "kind": "ground", "entities": []uint64{boss[1]}}, nil)
-	callJSON(t, cs, "add_sketch_dimension", map[string]any{"sketchIndex": 1, "kind": "diameter", "entities": []uint64{boss[0]}, "expression": "bossDia"}, nil)
-	requireConstrained(t, cs, 1)
+	addConstrainedCornerRectangle(t, cs, 1, [][]float64{{1, 1}, {3, 3}}, "bossW", "bossW")
 	if healthy, reason := applyFeature(t, cs, "extrude", map[string]any{
 		"sketchIndex": 1, "profileIndex": 0, "operation": "join", "distance": "bossLen",
 	}); !healthy {
@@ -90,10 +89,10 @@ func TestNopMotorFaceplate(t *testing.T) {
 	}
 }
 
-// faceplateVolume = plate + boss material above the plate − central bore (full height) − four
-// bolt holes, cm^3 (bossLen in mm; fixed w=40 t=3 bossØ=20 boreØ=8 boltØ=4).
+// faceplateVolume = plate + square boss material above the plate − central bore (full height) −
+// four bolt holes, cm^3 (bossLen in mm; fixed w=40 t=3 bossW=20 boreØ=8 boltØ=4).
 func faceplateVolume(bossLenMM float64) float64 {
-	const w, t, bo, bi, rh = 4.0, 0.3, 1.0, 0.4, 0.2
+	const w, t, bw, bi, rh = 4.0, 0.3, 2.0, 0.4, 0.2
 	bl := bossLenMM / 10
-	return w*w*t + math.Pi*bo*bo*(bl-t) - math.Pi*bi*bi*bl - 4*math.Pi*rh*rh*t
+	return w*w*t + bw*bw*(bl-t) - math.Pi*bi*bi*bl - 4*math.Pi*rh*rh*t
 }

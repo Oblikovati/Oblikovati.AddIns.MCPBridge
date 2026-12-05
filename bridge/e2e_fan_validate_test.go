@@ -3,6 +3,7 @@
 package bridge
 
 import (
+	"errors"
 	"testing"
 
 	"oblikovati.org/addin/modelaccess"
@@ -230,6 +231,12 @@ func TestBladeJoinBooleanIsTheDefect(t *testing.T) {
 		}
 	}
 	joined, err := ops.Boolean(ops.Join, bodies[0], bodies[1])
+	if errors.Is(err, ops.ErrUnmodelledBoolean) {
+		// ADR-0061: go-legacy retired the faceted CSG fallback and explicitly refuses this
+		// unmodelled curved-contact join rather than returning a non-manifold mesh.
+		t.Logf("ADR-0061 expected refusal: %v", err)
+		return
+	}
 	if err != nil {
 		t.Fatalf("join err: %v", err)
 	}

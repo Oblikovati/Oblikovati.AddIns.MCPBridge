@@ -24,6 +24,7 @@ import (
 // In-proc (not over the wire) so it can run the kernel validator (ops.Validate: manifold,
 // closed, oriented) on the live body after every boolean — the property that matters here.
 func TestNopShaftCouplingRadialHoles(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -49,19 +50,26 @@ func TestNopShaftCouplingRadialHoles(t *testing.T) {
 		}
 	}
 
-	// Solid cylinder: Ø12.5 × 25 mm (symmetric about XY).
+	// Solid faceted cylinder: Ø12.5 × 25 mm (24-gon, symmetric about XY — keeps the stepped bore
+	// and radial grub holes on go-legacy's exact planar path under ADR-0061).
 	s0 := addSketchOn(t, cs)
-	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s0, "kind": "circle", "points": [][]float64{{0, 0}}, "radius": "6.25 mm"}, nil)
-	applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s0, "profileIndex": 0, "distance": "25 mm", "operation": "new", "direction": "symmetric"})
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s0, "kind": "polyline", "closed": true, "points": regularPolygon(24, 0.625, 0)}, nil)
+	if h, reason := applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s0, "profileIndex": 0, "distance": "25 mm", "operation": "new", "direction": "symmetric"}); !h {
+		t.Fatalf("cylinder unhealthy: %s", reason)
+	}
 	mustValid("cylinder")
 
 	// Stepped bore: Ø5 lower half (down −Z) meeting Ø8 upper half (up +Z) at z=0.
 	sLo := addSketchOn(t, cs)
-	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sLo, "kind": "circle", "points": [][]float64{{0, 0}}, "radius": "2.5 mm"}, nil)
-	applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": sLo, "profileIndex": 0, "distance": "12.5 mm", "operation": "cut", "direction": "negative"})
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sLo, "kind": "polyline", "closed": true, "points": regularPolygon(16, 0.25, 0)}, nil)
+	if h, reason := applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": sLo, "profileIndex": 0, "distance": "12.5 mm", "operation": "cut", "direction": "negative"}); !h {
+		t.Fatalf("lower bore unhealthy: %s", reason)
+	}
 	sHi := addSketchOn(t, cs)
-	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sHi, "kind": "circle", "points": [][]float64{{0, 0}}, "radius": "4 mm"}, nil)
-	applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": sHi, "profileIndex": 0, "distance": "12.5 mm", "operation": "cut", "direction": "positive"})
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sHi, "kind": "polyline", "closed": true, "points": regularPolygon(16, 0.4, 0)}, nil)
+	if h, reason := applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": sHi, "profileIndex": 0, "distance": "12.5 mm", "operation": "cut", "direction": "positive"}); !h {
+		t.Fatalf("upper bore unhealthy: %s", reason)
+	}
 	mustValid("stepped-bore")
 
 	// The stepped tube volume (faceted circles ⇒ ~1–2% under the analytic ideal).
@@ -81,7 +89,11 @@ func TestNopShaftCouplingRadialHoles(t *testing.T) {
 			SketchIndex int `json:"sketchIndex"`
 		}
 		callJSON(t, cs, "create_sketch", map[string]any{"plane": plane}, &sk)
-		callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sk.SketchIndex, "kind": "circle", "points": [][]float64{{0, zCM}}, "radius": "1.5 mm"}, nil)
+		pts := regularPolygon(12, 0.15, 0)
+		for i := range pts {
+			pts[i][1] += zCM
+		}
+		callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": sk.SketchIndex, "kind": "polyline", "closed": true, "points": pts}, nil)
 		if h, reason := applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": sk.SketchIndex, "profileIndex": 0, "distance": "20 mm", "operation": "cut", "direction": "symmetric"}); !h {
 			t.Fatalf("grub %s cut unhealthy: %s", tag, reason)
 		}

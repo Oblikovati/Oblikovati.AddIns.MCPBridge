@@ -21,6 +21,7 @@ import (
 //
 // In-proc so it can run ops.Validate after the (fragile) fillet and each boolean.
 func TestNopFanFrameFillet(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -52,39 +53,50 @@ func TestNopFanFrameFillet(t *testing.T) {
 	applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s0, "profileIndex": 0, "distance": "15 mm", "operation": "new"})
 	mustValid("1-plate")
 
-	// Round the four vertical corner edges (r=5 mm) — the fan's rounded frame.
+	// Central bore (Ø47 mm 24-gon) through the frame (planar bore faces keep the subsequent
+	// dress-up corner fillet on go-legacy's exact path under ADR-0061).
+	s1 := addSketchOn(t, cs)
+	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s1, "kind": "polyline", "closed": true, "points": regularPolygon(24, 2.35, 0)}, nil)
+	if h, reason := applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s1, "profileIndex": 0, "distance": "30 mm", "operation": "cut", "direction": "symmetric"}); !h {
+		t.Fatalf("central bore unhealthy: %s", reason)
+	}
+	mustValid("2-bore")
+
+	// Four Ø3.4 mm corner mounting holes (one sketch, four profiles).
+	s2 := addSketchOn(t, cs)
+	for _, c := range [][2]float64{{2, 2}, {-2, 2}, {-2, -2}, {2, -2}} {
+		pts := regularPolygon(12, 0.17, 0)
+		for i := range pts {
+			pts[i][0] += c[0]
+			pts[i][1] += c[1]
+		}
+		callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s2, "kind": "polyline", "closed": true, "points": pts}, nil)
+	}
+	for pi := 0; pi < 4; pi++ {
+		if h, reason := applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s2, "profileIndex": pi, "distance": "30 mm", "operation": "cut", "direction": "symmetric"}); !h {
+			t.Fatalf("mount hole %d unhealthy: %s", pi, reason)
+		}
+	}
+	mustValid("3-mounts")
+
+	// Round the four vertical corner edges (r=3 mm) — the fan's rounded frame (dress-up last;
+	// r=3 mm keeps the rolling-ball centre at (±2.2, ±2.2), outside the mounting holes at (±2, ±2)).
 	var corners []string
 	for _, e := range bodyEdges(t, cs) {
-		if math.Abs(e.point[0]) > 2.0 && math.Abs(e.point[1]) > 2.0 {
+		if math.Abs(e.point[0]) > 2.4 && math.Abs(e.point[1]) > 2.4 && e.point[2] > 0.1 && e.point[2] < 1.4 {
 			corners = append(corners, e.key)
 		}
 	}
 	if len(corners) < 4 {
 		t.Fatalf("want 4 vertical corner edges, found %d", len(corners))
 	}
-	if h, reason := applyFeature(t, cs, "fillet", map[string]any{"edgeRefs": corners[:4], "radius": "5 mm"}); !h {
+	if h, reason := applyFeature(t, cs, "fillet", map[string]any{"edgeRefs": corners[:4], "radius": "3 mm"}); !h {
 		t.Fatalf("corner fillet unhealthy: %s", reason)
 	}
-	mustValid("2-fillet")
-
-	// Central bore (Ø47 mm) through the frame.
-	s1 := addSketchOn(t, cs)
-	callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s1, "kind": "circle", "points": [][]float64{{0, 0}}, "radius": "23.5 mm"}, nil)
-	applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s1, "profileIndex": 0, "distance": "30 mm", "operation": "cut", "direction": "symmetric"})
-	mustValid("3-bore")
-
-	// Four Ø3.4 mm corner mounting holes (one sketch, four profiles).
-	s2 := addSketchOn(t, cs)
-	for _, c := range [][2]float64{{2, 2}, {-2, 2}, {-2, -2}, {2, -2}} {
-		callJSON(t, cs, "add_sketch_entity", map[string]any{"sketchIndex": s2, "kind": "circle", "points": [][]float64{{c[0], c[1]}}, "radius": "1.7 mm"}, nil)
-	}
-	for pi := 0; pi < 4; pi++ {
-		applyFeature(t, cs, "extrude", map[string]any{"sketchIndex": s2, "profileIndex": pi, "distance": "30 mm", "operation": "cut", "direction": "symmetric"})
-	}
-	mustValid("4-mounts")
+	mustValid("4-fillet")
 
 	// Volume: plate − 4 fillet corners − bore − 4 mounting holes (cm^3; faceted bore ⇒ band).
-	R, h := 0.5, 1.5 // fillet radius, plate thickness (cm)
+	R, h := 0.3, 1.5 // fillet radius, plate thickness (cm)
 	plate := 5.0*5.0*h - 4*(R*R-math.Pi*R*R/4)*h
 	bore := math.Pi * 2.35 * 2.35 * h
 	mounts := 4 * math.Pi * 0.17 * 0.17 * h

@@ -19,6 +19,7 @@ import (
 // 0.5 — the true CAD thickness; OpenSCAD's render shaves 0.05 for z-fighting,
 // which a faithful model does not).
 func TestNopWasherParametric(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "od", "expression": "7 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "id", "expression": "3.1 mm"}, nil)

@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopTransformer(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addBoxFeature(t, cs, [][]float64{{-2, -1.5}, {2, 1.5}}, "40 mm", "30 mm", "2 mm", "new", "transformer foot")
 	for _, x := range []float64{-1.5, 1.5} {

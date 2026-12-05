@@ -16,6 +16,7 @@ import (
 //
 // Doubles as the end-to-end check that `polyline` builds an arbitrary closed profile over the API.
 func TestNopOffsetConcaveL(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "th", "expression": "2 mm"}, nil)
 	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)

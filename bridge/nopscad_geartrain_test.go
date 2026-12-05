@@ -55,6 +55,7 @@ func buildGearPart(b *partBuilder, diaMM, radCm string) {
 // gear graph and pins each coupled gear's joint at the ratioed angle (Oblikovati/Oblikovati#883),
 // so driving one gear turns the whole train.
 func TestGearTrain(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

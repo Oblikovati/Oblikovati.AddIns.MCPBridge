@@ -18,6 +18,7 @@ import (
 //
 // Reference: NopSCADlib hull() idiom (vitamins/pcb.scad standoff, vitamins/rod.scad).
 func TestNopHullTwoCylinders(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "r", "expression": "5 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "h", "expression": "8 mm"}, nil)

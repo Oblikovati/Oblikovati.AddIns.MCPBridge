@@ -16,6 +16,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/o_ring.scad (O_ring(id, minor_d)).
 func TestNopORingTorus(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "id", "expression": "20 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "minor", "expression": "3 mm"}, nil)

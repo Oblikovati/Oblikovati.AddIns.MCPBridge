@@ -15,6 +15,7 @@ import (
 // orientation IFF the profile is carried perpendicular — so a broken sweep frame shows up as
 // a volume error.
 func TestNopBentTubeSweep(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	const r, bend = 0.2, 2.0 // tube radius, bend (centerline) radius, cm
 

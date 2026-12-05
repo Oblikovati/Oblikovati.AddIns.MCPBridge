@@ -20,6 +20,7 @@ import (
 // ≥2 holes used to tessellate to the wrong area → wrong volume; see kernel/ops
 // TestEarcutConcaveOuterTwoHoles).
 func TestNopCornerBracket(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

@@ -26,6 +26,7 @@ import (
 //
 // Reference: NopSCADlib rod ends / ball studs (sphere head ⌀ on a shank ⌀).
 func TestNopBallStud(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -144,6 +145,7 @@ func sameCensus(got, want map[string]int) bool {
 // sphere mesher covered — the face came out ~75% short in area — so the boolean declined the extent
 // rather than ship a silently-wrong mesh.
 func TestNopBallBead(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -222,6 +224,7 @@ func ballStudVolume(ballMM, shankMM, lenMM float64) float64 {
 // cannot come back unnoticed: the shortcut and the integral disagree by 1.8%,
 // far outside this tolerance.
 func TestBallStudVolumeMatchesNumericIntegration(t *testing.T) {
+	t.Parallel()
 	// numeric integrates V = V(sphere) + ∫₀^rS 2πr·(L − √(rB²−r²)) dr by the midpoint rule.
 	numeric := func(ballMM, shankMM, lenMM float64) float64 {
 		rB, rS, L := ballMM/20, shankMM/20, lenMM/10

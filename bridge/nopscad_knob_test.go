@@ -18,6 +18,7 @@ import (
 //
 // Reference: NopSCADlib/printed/knob.scad (the rotate_extrude of a rounded_polygon body).
 func TestNopKnobRoundedRim(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "knobD", "expression": "15 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "knobH", "expression": "18 mm"}, nil)

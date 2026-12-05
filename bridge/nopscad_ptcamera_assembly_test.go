@@ -25,6 +25,7 @@ import (
 // camera PCB underside — both centred on the part's Z axis with a Z normal, i.e. the shaft /
 // mount axis the real mechanism turns about.
 func TestPTCameraAssembly(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

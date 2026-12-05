@@ -20,6 +20,7 @@ import (
 // symmetric lens of area 2r²·acos(d/2r) − (d/2)·√(4r²−d²); extruded over length L that lens is the
 // double-counted volume, so the union is 2·π·r²·L − A_lens·L. A mis-stitched seam misses it.
 func TestNopTwinBoreBoss(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

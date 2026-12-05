@@ -72,6 +72,7 @@ var (
 
 // TestNopHingeMaleLeaf builds the male hinge leaf (two outer knuckles) as one valid solid.
 func TestNopHingeMaleLeaf(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -89,6 +90,7 @@ func TestNopHingeMaleLeaf(t *testing.T) {
 
 // TestNopHingeFemaleLeaf builds the female hinge leaf (one middle knuckle) as one valid solid.
 func TestNopHingeFemaleLeaf(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -119,6 +121,7 @@ func buildPinPart(b *partBuilder) {
 // knuckle end face (normal X, centred on the pin axis). Asserts the female keeps exactly one
 // rotational DOF, the pin none, and the swing drives.
 func TestFlatHingeAssembly(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

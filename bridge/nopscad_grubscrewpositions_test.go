@@ -8,6 +8,7 @@ import (
 )
 
 func TestNopGrubScrewPositions(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addShaftCouplingBase(t, cs)
 	if got := partVolume(t, cs); got >= math.Pi*(0.6*0.6-0.25*0.25)*2.0 {

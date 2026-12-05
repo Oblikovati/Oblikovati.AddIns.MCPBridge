@@ -21,6 +21,7 @@ import (
 // bolt circle of radius boltR. The holes are axial through a flat flange, so every
 // boolean is planar/exact.
 func TestNopBoltCircleFlangeCircularPattern(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{
 		{"flangeD", "40 mm"}, {"flangeT", "4 mm"}, {"boreD", "10 mm"},

@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopRoundedCorner(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "cornerT", "2 mm")
 	pts := roundedCornerRectPoints2D(1.6, 2.4, 0.35, 20)

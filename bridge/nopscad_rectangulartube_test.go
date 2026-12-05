@@ -40,6 +40,7 @@ func rectIDs(t *testing.T, cs *mcp.ClientSession, points [][]float64) (lines, co
 //	module rectangular_tube(size, thickness=1, fillet=0.5)
 //	    extrude difference(rounded_square(size), rounded_square(size-2t));
 func TestNopRectangularTube(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "wd", "expression": "20 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "ht", "expression": "15 mm"}, nil)

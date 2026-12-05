@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopSmdDiode(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addBoxFeature(t, cs, [][]float64{{-0.23, -0.14}, {0.23, 0.14}}, "4.6 mm", "2.8 mm", "1.6 mm", "new", "smd diode body")
 	for _, x := range []float64{-0.26, 0.26} {

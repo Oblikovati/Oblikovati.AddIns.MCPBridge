@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopMainsSocketHoles(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addBoxFeature(t, cs, [][]float64{{-1.8, -1.2}, {1.8, 1.2}}, "36 mm", "24 mm", "1.2 mm", "new", "mains panel")
 	for _, x := range []float64{-1.25, 1.25} {

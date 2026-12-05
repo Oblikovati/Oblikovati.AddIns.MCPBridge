@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopSquareButton(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{{"w", "12 mm"}, {"h", "3.5 mm"}, {"rivet", "1.6 mm"}, {"stem", "4 mm"}, {"cap", "6 mm"}} {
 		addNopParam(t, cs, p[0], p[1])

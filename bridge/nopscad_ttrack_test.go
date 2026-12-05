@@ -19,6 +19,7 @@ import (
 //
 //	(W=19, H=9.5, O=9.5, SW=14.2, SH=3.3, T=2.4).
 func TestNopTtrack(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "len", "expression": "30 mm"}, nil)
 	s := addSketchOn(t, cs)

@@ -8,6 +8,7 @@ import (
 )
 
 func TestNopPolyRing(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{{"outerR", "7 mm"}, {"innerR", "3.5 mm"}, {"ringT", "1.2 mm"}} {
 		addNopParam(t, cs, p[0], p[1])

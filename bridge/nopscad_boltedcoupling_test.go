@@ -50,6 +50,7 @@ func buildFlangePart(b *partBuilder) {
 
 // TestNopFlange builds one coupling flange.
 func TestNopFlange(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -70,6 +71,7 @@ func TestNopFlange(t *testing.T) {
 // free to spin about the common axis (one DOF). That is exactly the insert constraint's defining
 // behaviour; a tightened/keyed coupling would lock the final spin.
 func TestBoltedCouplingInsert(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

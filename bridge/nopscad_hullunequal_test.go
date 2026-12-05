@@ -15,6 +15,7 @@ import (
 // hull. The expected area is exact (closed form below), so a wrong hull shows up as a volume
 // error well outside the faceting band.
 func TestNopHullUnequalCylinders(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "r1", "expression": "8 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "r2", "expression": "4 mm"}, nil)

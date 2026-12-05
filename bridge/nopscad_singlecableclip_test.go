@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopSingleCableClip(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addBoxFeature(t, cs, [][]float64{{-0.8, -0.09}, {0.8, 0.09}}, "16 mm", "1.8 mm", "5 mm", "new", "cable clip foot")
 	addBoxFeature(t, cs, [][]float64{{-0.2, -0.45}, {0.2, 0.45}}, "4 mm", "9 mm", "5 mm", "new", "cable clip post")

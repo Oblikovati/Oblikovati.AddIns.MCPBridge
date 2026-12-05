@@ -15,6 +15,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/light_strip.scad
 func TestNopLightStripClip(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "wall", "1.8 mm")
 	addNopParam(t, cs, "slotW", "10.2 mm")

@@ -21,6 +21,7 @@ import (
 //
 // Reference: NopSCADlib/printed/pcb_mount.scad (pcb_mount_screw_positions → pillars).
 func TestNopPcbMount(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{{"L", "40 mm"}, {"W", "30 mm"}, {"bt", "3 mm"}, {"pr", "3 mm"}, {"postLen", "11 mm"}} {
 		callJSON(t, cs, "add_parameter", map[string]any{"name": p[0], "expression": p[1]}, nil)

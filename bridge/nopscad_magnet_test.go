@@ -16,6 +16,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/magnet.scad with MAG8x4x4p2 (od=8, id=4.2, h=4).
 func TestNopRingMagnet(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "od", "expression": "8 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "id", "expression": "4.2 mm"}, nil)

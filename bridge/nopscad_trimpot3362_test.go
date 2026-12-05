@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopTrimpot3362(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addBoxFeature(t, cs, [][]float64{{-0.3495, -0.33}, {0.3495, 0.33}}, "6.99 mm", "6.6 mm", "4.5 mm", "new", "trimpot body")
 	for _, p := range [][]float64{{-0.26, -0.22}, {0.26, -0.22}, {0, 0.22}} {

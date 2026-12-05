@@ -18,6 +18,7 @@ import (
 //
 //	module press_fit_socket(w=5, h=50) cube([w, w, 2*h], center=true);
 func TestNopPressFitSocket(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "w", "expression": "5 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "h", "expression": "10 mm"}, nil)

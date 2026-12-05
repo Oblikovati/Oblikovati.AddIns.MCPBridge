@@ -21,6 +21,7 @@ import (
 // Reference: NopSCADlib/vitamins/screw.scad (hs_cap) + screws.scad (M3_cap_screw: head Ø5.5,
 // head h 3, shaft Ø3) at length 10 mm.
 func TestNopCapScrewParametric(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "headD", "expression": "5.5 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "headH", "expression": "3 mm"}, nil)

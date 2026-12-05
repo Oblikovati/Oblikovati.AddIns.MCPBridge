@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopAdjust(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	s := addSketchOn(t, cs)
 	addConstrainedCircle(t, cs, s, []float64{0, 0}, "2.77 mm", "2.77 mm")

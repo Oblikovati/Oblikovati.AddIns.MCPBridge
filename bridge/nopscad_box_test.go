@@ -17,6 +17,7 @@ import (
 //
 // Reference: NopSCADlib/printed/box.scad (box_base).
 func TestNopBoxTrayParametric(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "W", "expression": "40 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "D", "expression": "30 mm"}, nil)

@@ -29,6 +29,7 @@ var keystoneD = [][]float64{
 // band_area·l + inner_area·cap, band_area = perim·t + π·t² (Minkowski ring of the convex
 // hexagon, exact for the rounded offset). inner_area = 60 mm², perim = 35 mm.
 func TestNopHdmi(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

@@ -15,6 +15,7 @@ import (
 // Reference: NopSCADlib printed brackets/ribs (the rib feature thickens an open profile into a
 // reinforcing wall).
 func TestNopRibWall(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "ribLen", "expression": "20 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "ribTh", "expression": "2 mm"}, nil)

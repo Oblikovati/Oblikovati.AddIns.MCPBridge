@@ -14,6 +14,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/nut.scad (the hex prism blank; AF = across flats).
 func TestNopHexNutBlank(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "af", "expression": "10 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "hole", "expression": "5 mm"}, nil)

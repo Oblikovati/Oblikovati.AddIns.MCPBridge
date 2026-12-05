@@ -15,6 +15,7 @@ import (
 //
 // Reference: NopSCADlib/printed/printed_box.scad (pbox_outer_shape = offset(wall/2) …).
 func TestNopOffsetRegion(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "th", "expression": "2 mm"}, nil)
 	callJSON(t, cs, "create_sketch", map[string]any{"plane": "XY"}, nil)

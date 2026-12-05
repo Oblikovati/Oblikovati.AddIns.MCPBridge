@@ -70,6 +70,7 @@ func occurrenceCount(t *testing.T, cs *mcp.ClientSession) int {
 // projects bring, rather than a new joint type. The full BOM (IEC inlet, jacks, wiring, fuses)
 // is out of scope for v1.
 func TestMainsBreakOutBoxAssembly(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

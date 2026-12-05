@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopPiCutout(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{{"baseW", "9 mm"}, {"stemW", "1.2 mm"}, {"baseH", "3.5 mm"}, {"gap", "8.6 mm"}} {
 		addNopParam(t, cs, p[0], p[1])

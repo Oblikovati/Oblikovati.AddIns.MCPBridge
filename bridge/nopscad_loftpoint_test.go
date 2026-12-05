@@ -33,6 +33,7 @@ func circleBaseAndApexPlane(t *testing.T, cs *mcp.ClientSession, hMM string) int
 // circle lofted to an apex (a point section) with a Sharp condition is a cone (V = πr²h/3); a
 // TangentToPlane apex domes out (more volume). Both must be valid solids.
 func TestNopLoftPointCone(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	apexSketch := circleBaseAndApexPlane(t, cs, "40 mm")
 
@@ -55,6 +56,7 @@ func TestNopLoftPointCone(t *testing.T) {
 
 // TestNopLoftPointDome checks the TangentToPlane apex domes out past the straight cone.
 func TestNopLoftPointDome(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	apexSketch := circleBaseAndApexPlane(t, cs, "40 mm")
 	if healthy, reason := applyFeature(t, cs, "loft", map[string]any{

@@ -51,6 +51,7 @@ func equalCirclesPart(t *testing.T, cs *mcp.ClientSession) int {
 // an Angle takeoff at both ends curves the walls — measurably increasing the surface area. Also
 // checks the takeoff angle is parameter-driven (a steeper angle curves more, so more area).
 func TestNopLoftAngleCondition(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	topSketch := equalCirclesPart(t, cs)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "takeoff", "expression": "30 deg"}, nil)

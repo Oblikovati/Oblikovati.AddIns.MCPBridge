@@ -8,6 +8,7 @@ import (
 )
 
 func TestNopPolyhole(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "polyR", "2.5 mm")
 	addNopParam(t, cs, "polyH", "12 mm")

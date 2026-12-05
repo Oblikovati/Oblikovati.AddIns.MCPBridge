@@ -14,6 +14,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/opengrab.scad
 func TestNopOpengrabTarget(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "targetSide", "40 mm")
 	addNopParam(t, cs, "targetT", "1 mm")

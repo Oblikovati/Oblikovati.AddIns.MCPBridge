@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopQuadrant(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "quadT", "2 mm")
 	pts := roundedCornerRectPoints2D(2.0, 1.4, 0.5, 20)

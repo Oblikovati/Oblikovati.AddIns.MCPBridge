@@ -15,6 +15,7 @@ import (
 // od/id parameters, extrudes to height h, checks the analytic tube volume, then
 // resizes. Exercises circle-center grounding, the annular profile, and extrude.
 func TestNopSpacerParametric(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "od", "expression": "6 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "id", "expression": "3.2 mm"}, nil)

@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopSbrRail(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "railLen", "40 mm")
 	s := addSketchOn(t, cs)

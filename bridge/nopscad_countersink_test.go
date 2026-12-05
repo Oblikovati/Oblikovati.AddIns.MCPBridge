@@ -15,6 +15,7 @@ import (
 //
 // Reference: NopSCADlib/vitamins/screw.scad (cs_head) + screws.scad (M3_cs_screw).
 func TestNopScrewCountersink(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	for _, p := range [][2]string{{"headD", "6 mm"}, {"shaftD", "3 mm"}, {"headH", "1.7 mm"}, {"len", "10 mm"}} {
 		callJSON(t, cs, "add_parameter", map[string]any{"name": p[0], "expression": p[1]}, nil)

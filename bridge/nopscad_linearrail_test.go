@@ -62,6 +62,7 @@ func buildCarriagePart(b *partBuilder) {
 
 // TestNopMGN12Rail builds the rail part.
 func TestNopMGN12Rail(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -78,6 +79,7 @@ func TestNopMGN12Rail(t *testing.T) {
 
 // TestNopMGN12Carriage builds the carriage part.
 func TestNopMGN12Carriage(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)
@@ -97,6 +99,7 @@ func TestNopMGN12Carriage(t *testing.T) {
 // rail), which the drive sweeps. This is the prismatic-mechanism counterpart to the rotational
 // PT_camera/hinge assemblies.
 func TestMGN12LinearGuideAssembly(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

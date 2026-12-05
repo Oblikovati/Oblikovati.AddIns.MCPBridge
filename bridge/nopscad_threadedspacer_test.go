@@ -20,6 +20,7 @@ import (
 // (the revolve was a faceted prism). This was previously a red SPEC pinning that gap; it now asserts
 // the gap is CLOSED.
 func TestNopThreadedSpacerThreaded(t *testing.T) {
+	t.Parallel()
 	s := app.NewSession()
 	if err := app.RegisterStandardCommands(s); err != nil {
 		t.Fatalf("commands: %v", err)

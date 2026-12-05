@@ -7,6 +7,7 @@ import (
 )
 
 func TestNopRibbonGrommet(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	addNopParam(t, cs, "grommetT", "3 mm")
 	outer := ribbonGrommetProfile2D(2.75, 0.42, 0.16, 16)

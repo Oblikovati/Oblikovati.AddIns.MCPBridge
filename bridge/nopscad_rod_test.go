@@ -17,6 +17,7 @@ import (
 // Reference: NopSCADlib/vitamins/rod.scad (rod = hull of Ø d and Ø d-2·chamfer
 // cylinders, chamfer = d/10).
 func TestNopRodChamferedEnds(t *testing.T) {
+	t.Parallel()
 	cs := freshPart(t)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "d", "expression": "6 mm"}, nil)
 	callJSON(t, cs, "add_parameter", map[string]any{"name": "l", "expression": "20 mm"}, nil)

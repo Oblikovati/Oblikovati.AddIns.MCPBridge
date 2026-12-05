@@ -34,8 +34,8 @@ func TestManifestDeclaresHeadlessTierAPICompatAndIcon(t *testing.T) {
 	if man.UITier != types.UITierHeadless || !man.UITier.Valid() {
 		t.Errorf("manifest.json uiTier = %q, want %q", man.UITier, types.UITierHeadless)
 	}
-	if man.APICompat != "0.168" {
-		t.Errorf("manifest.json apiCompat = %q, want %q", man.APICompat, "0.168")
+	if man.APICompat != "0.169" {
+		t.Errorf("manifest.json apiCompat = %q, want %q", man.APICompat, "0.169")
 	}
 	if man.IconSVG != "icon.svg" {
 		t.Errorf("manifest.json iconSvg = %q, want %q", man.IconSVG, "icon.svg")

@@ -53,7 +53,9 @@ func TestUnifiedSurfacingToolsRegisteredAndTyped(t *testing.T) {
 		"symmetry_set", "symmetry_get", "symmetry_realize",
 		"collections_list", "collections_create", "collections_rename",
 		"collections_delete", "collections_assign_bodies", "collections_set_properties",
-		"view_reps_list", "view_reps_create", "view_reps_activate", "view_reps_set_visibility",
+		"list_part_design_views", "copy_part_design_view", "activate_part_design_view",
+		"set_part_design_view_body_visibility", "set_part_design_view_collection_visibility",
+		"sketch_get_coordinate_frame", "sketch_preview_coordinate_frame", "sketch_set_coordinate_frame",
 		"inspect_set_diagnostic_shading", "inspect_deviation_map",
 	}
 	for _, name := range wantTools {
@@ -116,7 +118,8 @@ func TestUnifiedSurfacingToolsForwarding(t *testing.T) {
 		{"symmetry_set", wire.MethodSymmetrySet, map[string]any{"enabled": true, "workPlaneRef": "origin/plane/xz", "centerlineContinuity": "g2"}, `"workPlaneRef":"origin/plane/xz"`},
 		{"symmetry_realize", wire.MethodSymmetryRealize, map[string]any{"stitch": true, "stitchTolerance": "0.01 mm"}, `"stitchTolerance":"0.01 mm"`},
 		{"collections_create", wire.MethodCollectionsCreate, map[string]any{"name": "ClassA", "referenceLock": true}, `"referenceLock":true`},
-		{"view_reps_set_visibility", wire.MethodViewRepsSetVisibility, map[string]any{"id": 2, "bodyKeys": []string{"b1"}, "visible": false}, `"bodyKeys":["b1"]`},
+		{"set_part_design_view_collection_visibility", wire.MethodPartDesignViewsSetCollectionVisibility, map[string]any{"id": 2, "collectionIds": []string{"c1"}, "visible": false}, `"collectionIds":["c1"]`},
+		{"sketch_preview_coordinate_frame", wire.MethodSketchPreviewCoordinateFrame, map[string]any{"sketchIndex": 1, "origin": map[string]any{"datumRef": "point/17"}}, `"datumRef":"point/17"`},
 		{"inspect_set_diagnostic_shading", wire.MethodInspectSetDiagnosticShading, map[string]any{"mode": "zebra", "stripeCount": 16}, `"mode":"zebra"`},
 		{"inspect_deviation_map", wire.MethodInspectDeviationMap, map[string]any{"sourceBodyKey": "b1", "targetBodyKey": "b2", "sampleDensity": 64}, `"sampleDensity":64`},
 	}
@@ -174,7 +177,8 @@ func TestEnvToolsetsFiltering(t *testing.T) {
 		"body_edge_evaluate", "body_face_evaluate", "analysis_continuity",
 		"add_feature", "features_get", "features_edit", "features_dependencies",
 		"freeform_convert_to_nurbs", "symmetry_set", "symmetry_realize",
-		"collections_create", "view_reps_activate", "inspect_set_diagnostic_shading",
+		"collections_create", "activate_part_design_view", "set_part_design_view_collection_visibility",
+		"inspect_set_diagnostic_shading",
 		"project_cut_edges", "add_sketch3d_surface_curve",
 	} {
 		if !slices.Contains(surfNames, mustHave) {

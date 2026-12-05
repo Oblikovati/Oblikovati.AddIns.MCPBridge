@@ -150,10 +150,11 @@ var surfacingProfileTools = map[string]bool{
 	"collections_delete":         true,
 	"collections_assign_bodies":  true,
 	"collections_set_properties": true,
-	"view_reps_list":             true,
-	"view_reps_create":           true,
-	"view_reps_activate":         true,
-	"view_reps_set_visibility":   true,
+	"list_part_design_views":                     true,
+	"copy_part_design_view":                      true,
+	"activate_part_design_view":                  true,
+	"set_part_design_view_body_visibility":       true,
+	"set_part_design_view_collection_visibility": true,
 	// Continuity, Measure & Non-Modal Viewport Diagnostics
 	"analysis_continuity":            true,
 	"analysis_measure":               true,
@@ -190,7 +191,6 @@ var partDomains = map[string]bool{
 	"freeform":        true,
 	"symmetry":        true,
 	"collections":     true,
-	"viewReps":        true,
 	"partDesignViews": true,
 	"transaction":     true,
 }

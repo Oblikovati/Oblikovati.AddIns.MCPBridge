@@ -75,8 +75,9 @@ Use canonical `add_feature` kinds (check schemas via `list_feature_kinds`):
 - Bind live mirroring to a Part Work Plane: `symmetry_set { enabled: true, workPlaneRef: "origin/plane/xz", centerlineContinuity: "g2" }`.
 - Commit associative history: `symmetry_realize { stitch: true, stitchTolerance: "0.01 mm" }` (creates undoable `Mirror` + optional `Stitch`).
 - Organize quilts/reference geometry via `collections_*` (`visible`, `color`,
-  `referenceLock`) and `view_reps_*` (`view_reps_create`, `view_reps_activate`,
-  `view_reps_set_visibility`).
+  `referenceLock`) and `*_part_design_view*` (`list_part_design_views`,
+  `copy_part_design_view`, `activate_part_design_view`,
+  `set_part_design_view_body_visibility`, `set_part_design_view_collection_visibility`).
 
 ### E. Bidirectional Solidify & Sketch Projection
 - **Surface → Solid:** `stitch` quilts into watertight solids, `thicken`

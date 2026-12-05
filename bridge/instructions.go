@@ -47,4 +47,6 @@ Scene & session (presentation + history, not the geometry recipe):
   and place ribbon buttons (create_command, get_ribbon).
 
 Always inspect with get_model_tree before and after changes; read a tool's input schema (and
-list_feature_kinds before add_feature) so you pass the right kind and arguments.`
+list_feature_kinds before add_feature) so you pass the right kind and arguments. For Class-A
+surfacing and hybrid parametric/NURBS workflows, read oblikovati://playbooks/unified-surfacing
+(and optionally set OBK_MCP_TOOLSETS=surfacing for a compact surfacing tool profile).`

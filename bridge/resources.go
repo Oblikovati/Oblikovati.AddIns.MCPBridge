@@ -13,7 +13,7 @@ import (
 // docsFS holds the static documentation served as MCP resources, so a connecting LLM
 // can learn Oblikovati without prior knowledge.
 //
-//go:embed docs/getting-started.md docs/model.md
+//go:embed docs/getting-started.md docs/model.md docs/unified-surfacing.md
 var docsFS embed.FS
 
 // registerResources adds the self-teaching resources: static docs (embedded) and
@@ -23,6 +23,8 @@ func (s *Server) registerResources() {
 		"How to drive Oblikovati over this MCP server.", "docs/getting-started.md")
 	s.addDocResource("oblikovati://docs/model", "Object model",
 		"The Oblikovati document/parameter/sketch/feature/body object model.", "docs/model.md")
+	s.addDocResource("oblikovati://playbooks/unified-surfacing", "Unified Surfacing Playbook",
+		"Unified Hybrid CAD workflow (2D/3D Sketch + Parameters + Work Planes <-> Surface <-> CV Sculpt <-> Freeform <-> Solidify & Inspect).", "docs/unified-surfacing.md")
 	s.addSchemaResource("oblikovati://schema/feature-kinds", "Feature kinds",
 		"Live feature operations and their JSON argument schemas (read before add_feature).", "features.list")
 	s.addSchemaResource("oblikovati://schema/commands", "Commands",

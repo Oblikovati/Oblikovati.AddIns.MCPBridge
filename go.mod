@@ -19,7 +19,7 @@ toolchain go1.27.5
 require (
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	oblikovati.org v0.0.0
-	oblikovati.org/api v0.171.0
+	oblikovati.org/api v0.172.0
 )
 
 require (

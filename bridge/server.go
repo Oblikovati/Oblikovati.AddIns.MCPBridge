@@ -142,7 +142,10 @@ func (s *Server) Stop() error {
 }
 
 func newMCPHTTPServer(mcpSrv *mcp.Server) *http.Server {
-	streamHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return mcpSrv }, nil)
+	// The SDK default of 4 MiB is too small for a tool call with an embedded image or a B-Rep
+	// definition. The server listens on the loopback address, thus it needs no limit.
+	options := &mcp.StreamableHTTPOptions{MaxRequestBodyBytes: -1}
+	streamHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return mcpSrv }, options)
 	mux := http.NewServeMux()
 	mux.Handle("/mcp", streamHandler)
 	return &http.Server{Handler: mux}

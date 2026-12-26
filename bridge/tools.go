@@ -50,7 +50,7 @@ func (s *Server) registerTools() {
 // whose JSON grows with the model — the model reads a digest, not a wall of JSON.
 func addSummarizedIn[In any, Out any](s *Server, name, desc, method string, summarize func(Out) string) {
 	s.addToolSafe(name, desc, method, func() {
-		mcp.AddTool(s.mcp, &mcp.Tool{Name: name, Description: desc},
+		mcp.AddTool(s.mcp, newTool[In](name, desc),
 			func(_ context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
 				resp, err := s.callMarshaled(method, in)
 				if err != nil {
@@ -69,7 +69,7 @@ func addSummarizedIn[In any, Out any](s *Server, name, desc, method string, summ
 // the given host method, returning the host's JSON result as the tool's text content.
 func addForward[In any](s *Server, name, desc, method string) {
 	s.addToolSafe(name, desc, method, func() {
-		mcp.AddTool(s.mcp, &mcp.Tool{Name: name, Description: desc},
+		mcp.AddTool(s.mcp, newTool[In](name, desc),
 			func(_ context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
 				return s.forward(method, in)
 			})
